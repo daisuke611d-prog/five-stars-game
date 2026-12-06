@@ -823,6 +823,31 @@
   /* ---------- ずかん コレクション ---------- */
   .zukan-progress{background:linear-gradient(120deg,var(--navy2),var(--navy));color:#fff;border:1px solid rgba(0,230,118,.4);border-radius:12px;padding:10px 14px;font-weight:900;font-style:italic;font-size:16px;margin-bottom:14px;}
   .zukan-progress b{color:var(--lime);font-family:var(--disp);font-size:20px;}
+  /* ずかん：ポジション しぼりこみ＋ならびかえ（タップだけ） */
+  .zk-label{font-size:15px;font-weight:900;font-style:italic;margin:0 0 6px;color:var(--ink);}
+  .zpos-btn{
+    min-height:48px;padding:8px 18px;border-radius:999px;font-size:16px;font-weight:900;font-style:italic;
+    background:var(--panel);border:2px solid var(--line);color:var(--ink); box-shadow:0 3px 0 var(--hard);
+  }
+  .zpos-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--hard);}
+  .zpos-btn.on{background:linear-gradient(180deg,var(--navy2),var(--navy));border-color:#000;color:var(--lime);box-shadow:0 3px 0 #000, 0 0 14px rgba(0,230,118,.25);}
+  .zk-sort-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+  .sort-btn{
+    min-height:56px;border-radius:12px;background:var(--panel);border:2px solid var(--line);
+    font-size:16px;font-weight:900;color:var(--ink);padding:7px 6px;line-height:1.25;
+    box-shadow:0 3px 0 var(--hard);
+  }
+  .sort-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--hard);}
+  .sort-btn .s-sub{display:block;font-size:11px;font-weight:700;color:var(--ink2);}
+  .sort-btn.on{border-color:var(--lime-deep);background:linear-gradient(180deg,#3dff8f,#00c853);color:#03150a;box-shadow:0 3px 0 #065c26, 0 8px 18px rgba(0,200,83,.35);}
+  .sort-btn.on .s-sub{color:#0a5c2c;}
+  .zukan-group-head{
+    grid-column:1 / -1;display:flex;align-items:center;gap:8px;
+    background:linear-gradient(120deg,var(--navy2),var(--navy));color:#fff;
+    border:1px solid rgba(0,230,118,.4);border-radius:10px;padding:7px 12px;
+    font-size:17px;font-weight:900;font-style:italic;margin-top:6px;
+  }
+  .zukan-group-head .gh-count{margin-left:auto;font-family:var(--disp);font-size:14px;color:var(--lime);letter-spacing:.05em;}
   .p-card.locked .p-name{color:var(--ink2);}
 
   footer{max-width:var(--phone);margin:0 auto;padding:0 16px 20px;color:var(--ink2);font-size:12px;font-weight:600; background:var(--page);}
@@ -1148,9 +1173,26 @@
   <!-- ================= ずかん ================= -->
   <section class="view" id="view-zukan">
     <h2 class="sec">せんしゅ ずかん</h2>
-    <p class="lead">ぜんぶで 200にん！（2026-27シーズン版） はじめは 20にん、のこりは ホームの パックで あつめよう。あつめた せんしゅは 色つき、まだは シルエット。タップで くわしく みられるよ。</p>
+    <p class="lead">ぜんぶで 200にん！（2026-27シーズン版） はじめは 20にん、のこりは ホームの パックで あつめよう。あつめた せんしゅは 色つき、まだは シルエット。タップで くわしく みられるよ。下の ボタンで ならびかえも できるよ。</p>
     <div class="zukan-progress" id="zukanProgress"></div>
     <div class="zukan-detail" id="zukanDetail"></div>
+    <p class="zk-label">ポジションで しぼる</p>
+    <div class="pos-row" role="group" aria-label="ポジションで しぼる">
+      <button class="zpos-btn on" data-zpos="ALL">ぜんいん</button>
+      <button class="zpos-btn" data-zpos="GK">GK</button>
+      <button class="zpos-btn" data-zpos="DF">DF</button>
+      <button class="zpos-btn" data-zpos="MF">MF</button>
+      <button class="zpos-btn" data-zpos="FW">FW</button>
+    </div>
+    <p class="zk-label">ならびかえ</p>
+    <div class="zk-sort-grid" role="group" aria-label="ならびかえ">
+      <button class="sort-btn on" data-sort="powDesc">パワーが つよい じゅん</button>
+      <button class="sort-btn" data-sort="powAsc">パワーが よわい じゅん</button>
+      <button class="sort-btn" data-sort="rare">レアどが たかい じゅん<span class="s-sub">★★★ から さきに でるよ</span></button>
+      <button class="sort-btn" data-sort="pos">ポジション じゅん<span class="s-sub">GK → DF → MF → FW</span></button>
+      <button class="sort-btn" data-sort="country">くに ごと<span class="s-sub">おなじ くにで まとまるよ</span></button>
+      <button class="sort-btn" data-sort="name">なまえ じゅん<span class="s-sub">あいうえお じゅん</span></button>
+    </div>
     <div class="player-grid" id="zukanGrid"></div>
   </section>
 </main>
@@ -3561,13 +3603,40 @@ document.getElementById("packAgainBtn").addEventListener("click", function(){ cl
 document.getElementById("packOverlay").addEventListener("click", function(e){ if (e.target===this) closePack(); });
 
 /* ================= ずかん（コレクション） ================= */
+/* ずかん専用の しぼりこみ＆ならびかえ（編成画面の posFilter とは 独立） */
+var zukanPos = "ALL";
+var zukanSort = "powDesc";
+var POS_ORDER = {GK:0, DF:1, MF:2, FW:3};
+function rarityRank(p){ var r = rarityOf(p); return r==="legend" ? 3 : (r==="super" ? 2 : 1); }
+function zukanSorted(list){
+  var arr = list.slice();
+  var byName = function(a,b){ return a.n.localeCompare(b.n, "ja"); };
+  if (zukanSort==="powAsc")       arr.sort(function(a,b){ return (a.pow-b.pow) || byName(a,b); });
+  else if (zukanSort==="rare")    arr.sort(function(a,b){ return (rarityRank(b)-rarityRank(a)) || (b.pow-a.pow) || byName(a,b); });
+  else if (zukanSort==="pos")     arr.sort(function(a,b){ return (POS_ORDER[a.pos]-POS_ORDER[b.pos]) || (b.pow-a.pow) || byName(a,b); });
+  else if (zukanSort==="country") arr.sort(function(a,b){ return a.c.localeCompare(b.c, "ja") || (b.pow-a.pow) || byName(a,b); });
+  else if (zukanSort==="name")    arr.sort(byName);
+  else                            arr.sort(function(a,b){ return (b.pow-a.pow) || byName(a,b); }); /* powDesc */
+  return arr;
+}
 function renderZukan(){
   var grid = document.getElementById("zukanGrid");
   grid.innerHTML = "";
   var ownedCount = PLAYERS.filter(function(p){ return save.owned.indexOf(p.n)>=0; }).length;
   var prog = document.getElementById("zukanProgress");
   if (prog) prog.innerHTML = "あつめた せんしゅ <b>"+ownedCount+" / "+PLAYERS.length+"</b> ｜ コンプリートまで あと <b>"+(PLAYERS.length-ownedCount)+"</b> にん！";
-  PLAYERS.forEach(function(p){
+  var list = zukanSorted(PLAYERS.filter(function(p){ return zukanPos==="ALL" || p.pos===zukanPos; }));
+  var countryCounts = {};
+  list.forEach(function(p){ countryCounts[p.c] = (countryCounts[p.c]||0)+1; });
+  var lastCountry = null;
+  list.forEach(function(p){
+    if (zukanSort==="country" && p.c!==lastCountry){
+      lastCountry = p.c;
+      var h = document.createElement("div");
+      h.className = "zukan-group-head";
+      h.innerHTML = "<span>"+countryHTML(p)+"</span><span class=\"gh-count\">"+countryCounts[p.c]+"にん</span>";
+      grid.appendChild(h);
+    }
     if (save.owned.indexOf(p.n)>=0){
       grid.appendChild(playerCard(p, false, function(){ showZukanDetail(p); }));
     } else {
@@ -3575,6 +3644,18 @@ function renderZukan(){
     }
   });
 }
+document.querySelectorAll(".zpos-btn").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll(".zpos-btn").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on"); zukanPos = b.dataset.zpos; sfxTap(); renderZukan();
+  });
+});
+document.querySelectorAll(".sort-btn").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll(".sort-btn").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on"); zukanSort = b.dataset.sort; sfxTap(); renderZukan();
+  });
+});
 function lockedCard(p){
   var b = document.createElement("button");
   b.className = "p-card locked";
