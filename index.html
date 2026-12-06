@@ -897,8 +897,8 @@
     <div class="pack-card">
       <div class="pack-visual">★ PLAYER PACK ★</div>
       <div class="pack-coins">てもち コイン： 🪙 <b id="packCoins">0</b> まい</div>
-      <div class="pack-coins" style="margin:2px 0 4px;">あつめた せんしゅ： <b id="packOwned">20 / 150</b> にん</div>
-      <p class="lead" style="margin:6px 0 10px;">せんしゅは ぜんぶで 150にん！ クラブは 2026-27シーズンに こうしんしたよ。はじめは 20にん、のこりは パック（ガチャ）で ゲット。レア度は レア／スーパーレア／レジェンドの 3しゅるい。あつめた せんしゅは クイズや 編成で つかえるよ。</p>
+      <div class="pack-coins" style="margin:2px 0 4px;">あつめた せんしゅ： <b id="packOwned">20 / 200</b> にん</div>
+      <p class="lead" style="margin:6px 0 10px;">せんしゅは ぜんぶで 200にん！ クラブは 2026-27シーズンに こうしんしたよ。はじめは 20にん、のこりは パック（ガチャ）で ゲット。レア度は レア／スーパーレア／レジェンドの 3しゅるい。あつめた せんしゅは クイズや 編成で つかえるよ。</p>
       <button class="btn btn-lime" id="packBtn" style="font-size:19px;min-height:56px;">🎁 パックを あける（50コイン）</button>
       <div class="pack-note" id="packNote">コインは クイズ正解（+10）や しあいの ほうしゅうで たまるよ。かぶったら 20コイン もどってくる。</div>
     </div>
@@ -1148,7 +1148,7 @@
   <!-- ================= ずかん ================= -->
   <section class="view" id="view-zukan">
     <h2 class="sec">せんしゅ ずかん</h2>
-    <p class="lead">ぜんぶで 150にん！（2026-27シーズン版） はじめは 20にん、のこりは ホームの パックで あつめよう。あつめた せんしゅは 色つき、まだは シルエット。タップで くわしく みられるよ。</p>
+    <p class="lead">ぜんぶで 200にん！（2026-27シーズン版） はじめは 20にん、のこりは ホームの パックで あつめよう。あつめた せんしゅは 色つき、まだは シルエット。タップで くわしく みられるよ。</p>
     <div class="zukan-progress" id="zukanProgress"></div>
     <div class="zukan-detail" id="zukanDetail"></div>
     <div class="player-grid" id="zukanGrid"></div>
@@ -1372,7 +1372,58 @@ var PLAYERS = [
   {n:"オシムヘン",    c:"ナイジェリア", t:"ガラタサライ",         no:45, pos:"FW", pow:92, col:"#a32638", col2:"#fdb912", tier:1, hint:"マスクが トレードマークの ナイジェリアの ストライカー。"},
   {n:"クヴァラツヘリア",c:"ジョージア", t:"パリ・サンジェルマン", no:7,  pos:"FW", pow:92, col:"#004170", col2:"#da291c", tier:1, hint:"ドリブルで なんにんも かわす ジョージアの スター。"},
   {n:"クライフ",      c:"オランダ",     t:"レジェンド",           no:14, pos:"FW", pow:98, col:"#ff6600", col2:"#ffffff", tier:3, hint:"「クライフターン」で ゆうめいな オランダの でんせつ。せばんごう 14の てんさい。"},
-  {n:"ホナウド",      c:"ブラジル",     t:"レジェンド",           no:9,  pos:"FW", pow:98, col:"#ffdf00", col2:"#009c3b", tier:3, hint:"「げんそ ロナウド」と よばれる ブラジルの でんせつ ストライカー。"}
+  {n:"ホナウド",      c:"ブラジル",     t:"レジェンド",           no:9,  pos:"FW", pow:98, col:"#ffdf00", col2:"#009c3b", tier:3, hint:"「げんそ ロナウド」と よばれる ブラジルの でんせつ ストライカー。"},
+  /* ===== ついか3 +50（ぜんぶで 200にん・全員ガチャで ゲット） ===== */
+  {n:"ピックフォード",c:"イングランド", t:"エバートン",           no:1,  pos:"GK", pow:89, col:"#003399", col2:"#ffffff", tier:2, hint:"イングランド だいひょうの キーパー。ビッグセーブと おおごえが ゆうめい。"},
+  {n:"ゾマー",        c:"スイス",       t:"インテル",             no:1,  pos:"GK", pow:91, col:"#0068a8", col2:"#000000", tier:2, hint:"スイス だいひょうの キーパー。1たい1の セーブが すごい。"},
+  {n:"ボノ",          c:"モロッコ",     t:"アル・ヒラル",         no:1,  pos:"GK", pow:90, col:"#0044cc", col2:"#ffffff", tier:2, hint:"モロッコ だいひょうの キーパー。PK戦で かつやくした。"},
+  {n:"フレッケン",    c:"オランダ",     t:"レバークーゼン",       no:1,  pos:"GK", pow:88, col:"#e32221", col2:"#000000", tier:2, hint:"オランダの おおがた キーパー。足もとの パスも うまい。"},
+  {n:"ママダシュビリ",c:"ジョージア",   t:"リバプール",           no:25, pos:"GK", pow:88, col:"#c8102e", col2:"#ffffff", tier:2, hint:"ジョージア だいひょうの わかき キーパー。はんしゃしんけいが すごい。"},
+  {n:"アラバ",        c:"オーストリア", t:"レアル・マドリード",   no:4,  pos:"DF", pow:89, col:"#ffffff", col2:"#c9a227", tier:2, hint:"どこでも できる オーストリアの リーダー。フリーキックも うまい。"},
+  {n:"キミッヒ",      c:"ドイツ",       t:"バイエルン",           no:6,  pos:"DF", pow:90, col:"#dc052d", col2:"#ffffff", tier:1, hint:"パスが せいかくな ドイツの せんしゅ。みぎサイドと 中盤が できる。"},
+  {n:"グリマルド",    c:"スペイン",     t:"レバークーゼン",       no:20, pos:"DF", pow:88, col:"#e32221", col2:"#000000", tier:2, hint:"フリーキックが すごい ひだりサイドバック。こうげき さんかが とくい。"},
+  {n:"ディマルコ",    c:"イタリア",     t:"インテル",             no:3,  pos:"DF", pow:89, col:"#0068a8", col2:"#000000", tier:2, hint:"ひだりあしの クロスが すごい イタリアの サイドバック。"},
+  {n:"パバール",      c:"フランス",     t:"インテル",             no:2,  pos:"DF", pow:88, col:"#0068a8", col2:"#000000", tier:2, hint:"ワールドカップで すごい ボレーゴールを きめた ディフェンダー。"},
+  {n:"トモリ",        c:"イングランド", t:"ミラン",               no:23, pos:"DF", pow:87, col:"#fb090b", col2:"#000000", tier:2, hint:"スピードが ある イングランドの センターバック。"},
+  {n:"ヒンカピエ",    c:"エクアドル",   t:"アーセナル",           no:5,  pos:"DF", pow:87, col:"#ef0107", col2:"#ffffff", tier:2, hint:"たたかう きもちが つよい エクアドルの ディフェンダー。"},
+  {n:"ヨロ",          c:"フランス",     t:"マンチェスター・ユナイテッド",no:15, pos:"DF", pow:86, col:"#da291c", col2:"#ffffff", tier:2, hint:"せが たかい フランスの わかき センターバック。"},
+  {n:"ハウセン",      c:"スペイン",     t:"レアル・マドリード",   no:24, pos:"DF", pow:87, col:"#ffffff", col2:"#c9a227", tier:2, hint:"りょうあしで パスが できる スペインの わかき センターバック。"},
+  {n:"ネスタ",        c:"イタリア",     t:"レジェンド",           no:13, pos:"DF", pow:95, col:"#0064aa", col2:"#ffffff", tier:3, hint:"エレガントな まもりの イタリアの でんせつ ディフェンダー。"},
+  {n:"テュラム",      c:"フランス",     t:"レジェンド",           no:15, pos:"DF", pow:94, col:"#002654", col2:"#ffffff", tier:3, hint:"ワールドカップ ゆうしょうの フランスの でんせつ ディフェンダー。"},
+  {n:"ザネッティ",    c:"アルゼンチン", t:"レジェンド",           no:8,  pos:"DF", pow:93, col:"#75aadb", col2:"#ffffff", tier:3, hint:"インテルの でんせつ キャプテン。たくさん はしれる サイドバック。"},
+  {n:"ベルナルド",    c:"ポルトガル",   t:"マンチェスター・シティ",no:10, pos:"MF", pow:90, col:"#6cabdd", col2:"#ffffff", tier:1, hint:"ボールを めったに うしなわない ポルトガルの まほうつかい。"},
+  {n:"ギュンドアン",  c:"ドイツ",       t:"ガラタサライ",         no:20, pos:"MF", pow:88, col:"#a32638", col2:"#fdb912", tier:2, hint:"おちついた パスで ゲームを つくる ドイツの ベテラン。"},
+  {n:"エゼ",          c:"イングランド", t:"アーセナル",           no:10, pos:"MF", pow:89, col:"#ef0107", col2:"#ffffff", tier:2, hint:"ドリブルと シュートが うまい イングランドの アタッカー。"},
+  {n:"パケタ",        c:"ブラジル",     t:"ウェストハム",         no:10, pos:"MF", pow:88, col:"#7a263a", col2:"#1bb1e7", tier:2, hint:"トリッキーな わざが とくいな ブラジルの ミッドフィルダー。"},
+  {n:"ザイールエメリ",c:"フランス",     t:"パリ・サンジェルマン", no:33, pos:"MF", pow:88, col:"#004170", col2:"#da291c", tier:2, hint:"わかいのに チームの ちゅうしん。たくさん はしれる せんしゅ。"},
+  {n:"バレラ",        c:"イタリア",     t:"インテル",             no:18, pos:"MF", pow:90, col:"#0068a8", col2:"#000000", tier:1, hint:"パスと ドリブルが うまい イタリアの しれいとう。"},
+  {n:"ニコパス",      c:"アルゼンチン", t:"コモ",                 no:10, pos:"MF", pow:87, col:"#0a2e6e", col2:"#ffffff", tier:2, hint:"ひだりあしの パスが すごい アルゼンチンの わかて。"},
+  {n:"カンテ",        c:"フランス",     t:"アル・イテハド",       no:13, pos:"MF", pow:89, col:"#fedd00", col2:"#000000", tier:2, hint:"ピッチの どこにでも あらわれる ボールうばいの めいじん。"},
+  {n:"オルモ",        c:"スペイン",     t:"バルセロナ",           no:20, pos:"MF", pow:89, col:"#a50044", col2:"#004d98", tier:2, hint:"ゴール前で つよい スペインの アタッカー。ヘディングも うまい。"},
+  {n:"メリーノ",      c:"スペイン",     t:"アーセナル",           no:6,  pos:"MF", pow:88, col:"#ef0107", col2:"#ffffff", tier:2, hint:"せが たかくて ヘディングが つよい スペインの ミッドフィルダー。"},
+  {n:"ゼードルフ",    c:"オランダ",     t:"レジェンド",           no:10, pos:"MF", pow:93, col:"#ff6600", col2:"#ffffff", tier:3, hint:"3つの ちがう チームで ヨーロッパ ゆうしょうした でんせつ。"},
+  {n:"スコールズ",    c:"イングランド", t:"レジェンド",           no:18, pos:"MF", pow:93, col:"#ffffff", col2:"#cf081f", tier:3, hint:"ロングパスと ミドルシュートの めいじん。あかげが トレードマーク。"},
+  {n:"ランパード",    c:"イングランド", t:"レジェンド",           no:8,  pos:"MF", pow:94, col:"#ffffff", col2:"#cf081f", tier:3, hint:"ミッドフィルダーなのに ゴールを たくさん きめた でんせつ。"},
+  {n:"ヴィエラ",      c:"フランス",     t:"レジェンド",           no:4,  pos:"MF", pow:94, col:"#002654", col2:"#ffffff", tier:3, hint:"おおがたで つよい フランスの キャプテン。ボールを うばう めいじん。"},
+  {n:"バラック",      c:"ドイツ",       t:"レジェンド",           no:13, pos:"MF", pow:94, col:"#ffffff", col2:"#000000", tier:3, hint:"つよい ヘディングと ミドルシュートの ドイツの リーダー。"},
+  {n:"ネドベド",      c:"チェコ",       t:"レジェンド",           no:11, pos:"MF", pow:95, col:"#ffffff", col2:"#d7141a", tier:3, hint:"バロンドールを とった チェコの でんせつ。ながい かみが ゆうめい。"},
+  {n:"プリシッチ",    c:"アメリカ",     t:"ミラン",               no:10, pos:"FW", pow:90, col:"#fb090b", col2:"#000000", tier:1, hint:"アメリカ だいひょうの キャプテン。ドリブルが はやい ウイング。"},
+  {n:"ホイルンド",    c:"デンマーク",   t:"ナポリ",               no:9,  pos:"FW", pow:86, col:"#5badd6", col2:"#ffffff", tier:2, hint:"スピードが すごい デンマークの わかき ストライカー。"},
+  {n:"ダーウィン",    c:"ウルグアイ",   t:"アル・ヒラル",         no:19, pos:"FW", pow:88, col:"#0044cc", col2:"#ffffff", tier:2, hint:"パワフルで はやい ウルグアイの ストライカー。"},
+  {n:"ルックマン",    c:"ナイジェリア", t:"アタランタ",           no:11, pos:"FW", pow:89, col:"#0068a8", col2:"#000000", tier:2, hint:"ヨーロッパの けっしょうで ハットトリックした ウイング。"},
+  {n:"サネ",          c:"ドイツ",       t:"ガラタサライ",         no:19, pos:"FW", pow:88, col:"#a32638", col2:"#fdb912", tier:2, hint:"はやい ドリブルが とくいな ドイツの ウイング。"},
+  {n:"コマン",        c:"フランス",     t:"アル・ナスル",         no:20, pos:"FW", pow:87, col:"#ffed00", col2:"#0033a0", tier:2, hint:"チャンピオンズリーグ けっしょうで ゴールを きめた ウイング。"},
+  {n:"バルコラ",      c:"フランス",     t:"パリ・サンジェルマン", no:29, pos:"FW", pow:89, col:"#004170", col2:"#da291c", tier:2, hint:"ドリブルで スルスル すすむ フランスの わかき ウイング。"},
+  {n:"ギラシ",        c:"ギニア",       t:"ドルトムント",         no:9,  pos:"FW", pow:89, col:"#fde100", col2:"#000000", tier:2, hint:"ゴールを りょうさんする ギニアの ストライカー。"},
+  {n:"レテギ",        c:"イタリア",     t:"アル・カーディシーヤ", no:9,  pos:"FW", pow:88, col:"#007a3d", col2:"#ffffff", tier:2, hint:"ヘディングが つよい イタリア だいひょうの ストライカー。"},
+  {n:"ケアン",        c:"イタリア",     t:"フィオレンティーナ",   no:20, pos:"FW", pow:87, col:"#582c83", col2:"#ffffff", tier:2, hint:"パワフルな シュートが とくいな イタリアの ストライカー。"},
+  {n:"シアラー",      c:"イングランド", t:"レジェンド",           no:9,  pos:"FW", pow:94, col:"#ffffff", col2:"#cf081f", tier:3, hint:"プレミアリーグで いちばん ゴールを きめた でんせつ ストライカー。"},
+  {n:"トッティ",      c:"イタリア",     t:"レジェンド",           no:10, pos:"FW", pow:95, col:"#0064aa", col2:"#ffffff", tier:3, hint:"ローマ ひとすじの 「王子さま」と よばれた でんせつ。"},
+  {n:"ラウール",      c:"スペイン",     t:"レジェンド",           no:7,  pos:"FW", pow:94, col:"#aa151b", col2:"#f1bf00", tier:3, hint:"レアル・マドリードの でんせつ キャプテン。せばんごう 7の エース。"},
+  {n:"ドログバ",      c:"コートジボワール",t:"レジェンド",        no:11, pos:"FW", pow:94, col:"#f77f00", col2:"#009e60", tier:3, hint:"パワフルな ゴールで ゆうめいな コートジボワールの でんせつ。"},
+  {n:"エトー",        c:"カメルーン",   t:"レジェンド",           no:9,  pos:"FW", pow:95, col:"#007a5e", col2:"#ce1126", tier:3, hint:"スピードが すごい カメルーンの でんせつ ストライカー。"},
+  {n:"シェフチェンコ",c:"ウクライナ",   t:"レジェンド",           no:7,  pos:"FW", pow:95, col:"#005bbb", col2:"#ffd500", tier:3, hint:"バロンドールを とった ウクライナの でんせつ ストライカー。"},
+  {n:"ストイチコフ",  c:"ブルガリア",   t:"レジェンド",           no:8,  pos:"FW", pow:94, col:"#ffffff", col2:"#00966e", tier:3, hint:"ひだりあしの シュートが すごい ブルガリアの でんせつ。"}
 ];
 
 /* ================= 国旗（端末内蔵の国旗絵文字・外部通信なし） =================
@@ -1386,6 +1437,8 @@ var FLAGS = {
   "スロベニア":"🇸🇮", "スウェーデン":"🇸🇪", "デンマーク":"🇩🇰", "ウルグアイ":"🇺🇾", "セネガル":"🇸🇳",
   "スイス":"🇨🇭", "カナダ":"🇨🇦", "エクアドル":"🇪🇨", "トルコ":"🇹🇷",
   "ジョージア":"🇬🇪", "ナイジェリア":"🇳🇬",
+  "オーストリア":"🇦🇹", "チェコ":"🇨🇿", "アメリカ":"🇺🇸", "ギニア":"🇬🇳",
+  "コートジボワール":"🇨🇮", "カメルーン":"🇨🇲", "ウクライナ":"🇺🇦", "ブルガリア":"🇧🇬",
   "スコットランド":"\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}",
   "イングランド":"\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}",
   "ウェールズ":"\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}"
@@ -2709,6 +2762,12 @@ function startMatch(){
     min:0, my:0, cpu:0, gauge:0, over:false, paused:false, shield:false,
     cpuPower: tourney.active ? (415 + tRound*50 + Math.floor(Math.random()*25)) : (430 + Math.floor(Math.random()*60)),
     quizUsed:0,
+    /* しあい中クイズは こうげき2かい＋まもり1かい（順番は ランダム）。
+       こうげきクイズを 2かい 正解すれば 2ゴールで 勝てる バランス。
+       ぜんぶ 不正解だと まもりクイズでも 失点して 0-1で 負ける */
+    quizPlan: shuffle([true, true, false]),
+    quizCorrect:0,
+    autoMy:0, autoCpu:0,
     timer:null
   };
   var tb = document.getElementById("tourneyBar");
@@ -2930,14 +2989,24 @@ function tickMatch(){
   document.getElementById("timeBarFill").style.width = Math.min(100, match.min/90*100)+"%";
   /* おうえんゲージは すこしずつ へる */
   if (match.gauge>0){ match.gauge = Math.max(0, match.gauge-4); renderGauge(); }
-  /* チャンス判定：チームパワー差＋ゲージで かくりつ */
+  /* クイズの 場面（20分・45分・70分）：勝敗の 中心は ここ。
+     予定どおり こうげき／まもりの クイズを 出す（quizPlan 参照） */
+  if (quizDue()){
+    var isAttack = match.quizPlan[match.quizUsed];
+    startMatchQuiz(isAttack, "goal");
+    return;
+  }
+  /* 通常プレーの 自動ゴールは ごく まれ（各チーム 1ゴールまで）。
+     スコアは 1-0／2-0／2-1／3-1 のような 僅差が 中心になる。
+     トーナメントが 進むほど cpuPower が 上がり、あいての 自動ゴール率が
+     少し 上がって 自分の 率が 下がる（既存の 段階制を そのまま 使用） */
   var diff = (teamPower() - match.cpuPower)/300;         /* -0.2〜+0.25 くらい */
-  var myChance  = 0.10 + diff + match.gauge/100*0.16;
-  var cpuChance = 0.09 - diff*0.6;
+  var myAuto  = Math.max(0.004, Math.min(0.035, 0.018 + diff*0.05 + match.gauge/100*0.008));
+  var cpuAuto = Math.max(0.004, Math.min(0.04, 0.02 - diff*0.05));
   var r = Math.random();
-  if (r < myChance){
-    /* ゴールチャンスの 場面：クイズが その 結果を 決める */
-    if (quizDue()){ startMatchQuiz(true, "goal"); return; }
+  /* 自分の 自動ゴールは クイズ正解の 勢いが あるときだけ（全問不正解なら 0点で かならず 負ける） */
+  if (r < myAuto && match.autoMy < 1 && match.quizCorrect > 0){
+    match.autoMy++;
     var scorer = myTeam[Math.floor(Math.random()*myTeam.length)];
     match.my++;
     document.getElementById("sbMy").textContent = match.my;
@@ -2945,24 +3014,21 @@ function tickMatch(){
     addEvent(match.min, "⚽ ゴール！ "+scorer.n+" が きめた！", true);
     match.gauge = Math.max(0, match.gauge-40); renderGauge();
     sfxGoal();
-  } else if (r < myChance + cpuChance){
-    /* 失点ピンチの 場面：クイズが その 結果を 決める */
-    if (quizDue()){ startMatchQuiz(false, "goal"); return; }
+  } else if (r < myAuto + cpuAuto && match.autoCpu < 1){
     if (match.shield){
-      /* クイズ正解の まもりが あいての ゴールを ふせぐ */
+      /* クイズ正解や おうえんの まもりが あいての ゴールを ふせぐ */
       match.shield = false;
       addEvent(match.min, "🛡️ かたい まもり！ あいての ゴールを ふせいだ！");
       sfxPick();
     } else {
+      match.autoCpu++;
       match.cpu++;
       document.getElementById("sbCpu").textContent = match.cpu;
       startGoalAnim("cpu", null);
       addEvent(match.min, "あいてチームに ゴールを いれられた…！");
       sfxWrong();
     }
-  } else if (r < myChance + cpuChance + 0.30){
-    /* こうげきの チャンスの 場面でも クイズが 発動することがある */
-    if (quizDue()){ startMatchQuiz(true, "chance"); return; }
+  } else if (r < myAuto + cpuAuto + 0.32){
     var p2 = myTeam[Math.floor(Math.random()*myTeam.length)];
     var texts = [
       p2.n+" の ドリブル！ あいてを かわした！",
@@ -3027,14 +3093,13 @@ document.getElementById("cheerBtn").addEventListener("click", function(){
   /* おうえんで チームが ダッシュ！ */
   if (anim) anim.boostUntil = performance.now()/1000 + 1.4;
   if (match.gauge>=100){
-    /* ゲージ満タン＝ビッグチャンス */
+    /* ゲージ満タン＝おうえんの まもり（自動ゴールは しない）。
+       あいての 自動ゴールを 1かい ふせぐ シールドが つく */
     match.gauge = 30; renderGauge();
-    var scorer = myTeam[Math.floor(Math.random()*myTeam.length)];
-    match.my++;
-    document.getElementById("sbMy").textContent = match.my;
-    flashGoal(scorer);
-    addEvent(match.min, "📣 おうえん パワーで ゴール！ "+scorer.n+" ！", true);
-    sfxGoal();
+    match.shield = true;
+    addEvent(match.min, "📣 おうえん パワー！ まもりが かたくなった！");
+    showTelop("おうえん パワー！", "まもりが かたくなった！", "save");
+    sfxPick();
   }
 });
 function endMatch(){
@@ -3080,7 +3145,7 @@ function endMatch(){
   } else {
     rematchBtn.textContent = "もういちど しあい";
   }
-  var detail = "マイチーム "+match.my+" － "+match.cpu+" あいてチーム ｜ チームパワー "+teamPower();
+  var detail = "マイチーム "+match.my+" － "+match.cpu+" あいてチーム ｜ クイズ "+match.quizCorrect+"/3 せいかい ｜ チームパワー "+teamPower();
   detail += " ｜ 🪙 +"+coinGain+" コイン ゲット！";
   if (won) detail += " ｜ おうえんが ゴールを よんだ！";
   addCoins(coinGain); addXP(xpGain);
@@ -3385,26 +3450,19 @@ function resolveMatchQuiz(correct){
   var cpuScored = false;
   if (correct){
     comboUp();
+    match.quizCorrect++;
     var gain = isFever() ? 20 : 10;
     addCoins(gain); addXP(5);
     document.getElementById("mqCombo").textContent = "🔥 "+combo+" コンボ！"+(isFever() ? " フィーバー！" : "");
     if (mq.attack){
-      /* ゴールチャンス（kind=goal）は 正解で かならず ゴール */
-      if (mq.kind==="goal" || isFever() || Math.random() < 0.5){
-        scorer = myTeam[Math.floor(Math.random()*myTeam.length)];
-        match.my++;
-        document.getElementById("sbMy").textContent = match.my;
-        msg.textContent = "せいかい！ ⚽ ゴール！ "+scorer.n+"！ 🪙+"+gain;
-        msg.className = "mq-msg good";
-        addEvent(match.min, "⚽ クイズ正解で ゴール！ "+scorer.n+" が きめた！", true);
-        sfxGoal();
-      } else {
-        match.gauge = Math.min(100, match.gauge + 35); renderGauge();
-        msg.textContent = "せいかい！ パス成功！ ドリブル成功！ 🪙+"+gain;
-        msg.className = "mq-msg good";
-        addEvent(match.min, "クイズ正解！ パスが つながって チャンス アップ！");
-        sfxPick();
-      }
+      /* こうげきクイズは 正解で かならず ゴール（2問 正解で 2ゴール） */
+      scorer = myTeam[Math.floor(Math.random()*myTeam.length)];
+      match.my++;
+      document.getElementById("sbMy").textContent = match.my;
+      msg.textContent = "せいかい！ ⚽ ゴール！ "+scorer.n+"！ 🪙+"+gain;
+      msg.className = "mq-msg good";
+      addEvent(match.min, "⚽ クイズ正解で ゴール！ "+scorer.n+" が きめた！", true);
+      sfxGoal();
     } else {
       /* 失点ピンチを 正解で ふせぐ */
       match.gauge = Math.min(100, match.gauge + 10); renderGauge();
