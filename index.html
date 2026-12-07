@@ -925,7 +925,7 @@ body.ik-mode footer{display:none;}
 #view-ikusei .chip.pos {font-size:16px; font-weight:900; font-style:italic; padding:8px 18px; min-height:48px;}
 #view-ikusei .chip.pos.sel {background:linear-gradient(180deg,var(--navy2),var(--navy)); border-color:#000; color:var(--lime); box-shadow:0 3px 0 #000, 0 0 14px rgba(0,230,118,.25); outline:none;}
 #view-ikusei .noinput {width:76px; text-align:center; font-size:20px; font-weight:900; padding:6px 4px; background:var(--panel); color:var(--ink); border:2px solid var(--hard); border-radius:12px; box-shadow:0 3px 0 var(--hard); -moz-appearance:textfield; appearance:textfield;}
-#view-ikusei .btnrow4 {display:flex; gap:6px; margin-top:6px;}
+#view-ikusei .btnrow3 {display:flex; gap:6px; margin-top:6px;}
 #view-ikusei .bigbtn {flex:1; height:92px; border:2px solid var(--hard); border-radius:12px; box-shadow:0 5px 0 var(--hard); font-size:42px; font-weight:900; line-height:1.05; padding-top:6px;}
 #view-ikusei .bigbtn small {display:block; font-size:12px; font-weight:900; font-style:italic; margin-top:2px;}
 #view-ikusei .bigbtn:active {transform:translateY(3px); box-shadow:0 1px 0 var(--hard);}
@@ -1005,12 +1005,6 @@ body.ik-mode footer{display:none;}
 #view-ikusei .logbox {background:linear-gradient(165deg,var(--panel),var(--panel2)); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--card-shadow); color:var(--ink); font-size:15px; font-weight:700; padding:8px 12px; margin-top:6px; min-height:44px; line-height:1.5;}
 #view-ikusei .result-big {font-size:56px; font-weight:900; font-style:italic; text-align:center; line-height:1.1;}
 #view-ikusei .result-score {font-family:var(--disp); font-size:36px; font-weight:800; font-style:italic; text-align:center; background:var(--panel); color:#0d141d; border:2px solid var(--hard); border-radius:var(--radius); padding:4px 0; margin:6px 0; box-shadow:0 4px 0 var(--hard);}
-#view-ikusei #mgcv {width:100%; height:auto; border:1px solid rgba(255,255,255,.5); outline:2px solid var(--pitch2); border-radius:16px; background:var(--panel2);}
-#view-ikusei .mg-lanes {margin:8px 0;}
-#view-ikusei .mg-lane {display:flex; gap:6px; justify-content:center; margin-bottom:6px;}
-#view-ikusei .mg-cell {width:76px; height:48px; border:2px solid var(--hard); border-radius:12px; background:var(--panel); box-shadow:0 4px 0 var(--hard); display:flex; align-items:center; justify-content:center; font-size:36px;}
-#view-ikusei .mg-cell.me {background:linear-gradient(180deg,#ffe45e,var(--gold-soft));}
-#view-ikusei .mg-cell svg {width:30px; height:30px;}
 #view-ikusei .evo-wrap {flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 0; gap:4px; position:relative;}
 #view-ikusei .evo-wrap>* {flex:none;}
 #view-ikusei .evo-wrap>.statue-wrap {flex:1 1 0; min-height:0;}
@@ -1369,6 +1363,17 @@ body.ik-mode footer{display:none;}
           </div>
           <div id="mqBody"></div>
           <div class="mq-msg" id="mqMsg"></div>
+        </div>
+      </div>
+
+      <!-- PKせん オーバーレイ -->
+      <div class="mq-overlay" id="pkOverlay">
+        <div class="mq-box" id="pkBox">
+          <div class="mq-situation" id="pkSituation">⚽ PKせん！<br>ひきわけは PKで きめるよ！</div>
+          <div class="mq-q" id="pkScore" style="font-size:28px;">マイチーム 0 - 0 あいてチーム</div>
+          <div class="mq-q" id="pkRound">1ほんめ</div>
+          <div id="pkBody"></div>
+          <div class="mq-msg" id="pkMsg"></div>
         </div>
       </div>
 
@@ -2016,6 +2021,7 @@ function showView(name){
   document.getElementById("view-"+name).classList.add("on");
   document.body.classList.toggle("ik-mode", name==="ikusei");
   if (name==="ikusei" && typeof ikRender==="function"){ try{ ikRender(); }catch(e){} }
+  if (name==="zukan" && typeof renderZukan==="function"){ try{ renderZukan(); }catch(e){} }
   window.scrollTo({top:0});
   /* クイズ画面を はなれたら タイマーを とめ、もどったら 10びょうから 再スタート */
   if (typeof stopQuizTimer === "function" && name !== "quiz") stopQuizTimer();
@@ -2055,15 +2061,21 @@ try{
    あそんでいる データは「いま あそび中」の スロットに 自動で きろくされる */
 function cleanSaveData(d){
   if (!d || typeof d!=="object") return null;
-  return {
+  var out = {
     name: (typeof d.name==="string" && d.name) ? d.name : "",
     coins: Math.max(0, d.coins|0), xp: Math.max(0, d.xp|0),
     owned: Array.isArray(d.owned) ? d.owned.slice() : [],
     trophies: Math.max(0, d.trophies|0), packs: Math.max(0, d.packs|0)
   };
+  /* 育成データは そのまま 持ち運ぶ（くわしい 検証は 復元時に する）。
+     null = 新しい スロット（育成も はじめから）、なし = 旧スロット（今の育成を そのまま） */
+  if (d.ik && typeof d.ik === "object") out.ik = d.ik;
+  else if (d.ik === null) out.ik = null;
+  return out;
 }
 function snapshotSave(name){
-  return {name:name||"", coins:save.coins, xp:save.xp, owned:save.owned.slice(), trophies:save.trophies, packs:save.packs};
+  return {name:name||"", coins:save.coins, xp:save.xp, owned:save.owned.slice(), trophies:save.trophies, packs:save.packs,
+    ik:(typeof ikSaveSnapshot==="function" ? ikSaveSnapshot() : null)};
 }
 var slotsData = {active:0, slots:[null,null,null]};
 try{
@@ -2244,7 +2256,7 @@ function pickQuizType(){
    通常クイズ・試合中クイズ共通。時間切れは「まちがい」と同じ扱い（重いペナルティなし） */
 var QUIZ_TIME_LIMIT = 10;
 var quizTimerId = null, quizTimeLeft = QUIZ_TIME_LIMIT;
-var mqTimerId = null, mqTimeLeft = QUIZ_TIME_LIMIT;
+var mqTimerId = null, mqTimeLeft = QUIZ_TIME_LIMIT, mqTimeMax = QUIZ_TIME_LIMIT;
 function timerBarColor(left){
   if (left <= 3) return "linear-gradient(90deg,#ff3b30,#ff7a1a)";
   if (left <= 5) return "linear-gradient(90deg,#ffb300,#ffd93d)";
@@ -2320,7 +2332,7 @@ function updateMqTimerUI(){
   var wrap = document.getElementById("mqTimer");
   if (!numEl || !barEl) return;
   numEl.textContent = Math.ceil(mqTimeLeft);
-  barEl.style.width = Math.max(0, mqTimeLeft / QUIZ_TIME_LIMIT * 100) + "%";
+  barEl.style.width = Math.max(0, mqTimeLeft / mqTimeMax * 100) + "%";
   barEl.style.background = timerBarColor(mqTimeLeft);
   if (wrap) wrap.classList.toggle("urgent", mqTimeLeft <= 3 && mqTimeLeft > 0);
 }
@@ -2329,7 +2341,9 @@ function stopMqTimer(){
 }
 function startMqTimer(){
   stopMqTimer();
-  mqTimeLeft = QUIZ_TIME_LIMIT;
+  /* なまえ組み立てだけ 15びょう（小1でも ゆっくり くめるように）。ほかは 10びょうのまま */
+  mqTimeMax = (mq && mq.timeLimit) ? mq.timeLimit : QUIZ_TIME_LIMIT;
+  mqTimeLeft = mqTimeMax;
   updateMqTimerUI();
   var last = Date.now();
   mqTimerId = setInterval(function(){
@@ -2694,8 +2708,8 @@ function pickList(){
 function catMatch(p){
   if (catFilter==="ALL") return true;
   if (catFilter==="ORIG") return !!p.orig;
-  if (catFilter==="LEGEND") return !p.orig && p.era<2020;
-  if (catFilter==="CURRENT") return !p.orig && p.era===2020;
+  if (catFilter==="LEGEND") return !p.orig && p.t==="レジェンド";
+  if (catFilter==="CURRENT") return !p.orig && p.t!=="レジェンド";
   return true;
 }
 function origProgressTextMgr(){
@@ -3078,22 +3092,29 @@ function startMatch(){
   if (typeof stopMqTimer === "function") stopMqTimer();
   var tRound = tourney.active ? tourney.round : 0;
   var cpuTeam = pickCpuTeam(tRound);
+  /* こうげきの ローテーションは ピッチ表示と おなじ フォーメーション枠順。
+     枠が 5つ うまっていない ときだけ 選択順に おちる */
+  var startFighters = formation.filter(function(p){ return !!p; });
+  if (startFighters.length < 5) startFighters = myTeam.slice();
   match = {
     min:0, my:0, cpu:0, gauge:0, over:false, paused:false, shield:false,
     quizUsed:0,
     cpuTeam: cpuTeam,
-    myFighters: buildCombatTeam(myTeam),
+    myFighters: buildCombatTeam(startFighters),
     cpuFighters: buildCombatTeam(cpuTeam),
     myHpMax:0, cpuHpMax:0, myHp:0, cpuHp:0,
     tick:0, myAtkIdx:0, cpuAtkIdx:0, spPending:null, myWall:false,
+    shieldsUsed:0, pkDone:false,
     /* しあい中クイズは こうげき2かい＋まもり1かい（順番は ランダム）。
        こうげきクイズを 2かい 正解すれば 2ゴールで 勝てる バランス。
        ぜんぶ 不正解だと まもりクイズでも 失点して 0-1で 負ける */
     quizPlan: shuffle([true, true, false]),
     quizCorrect:0, timer:null
   };
-  match.myHpMax = match.myFighters.reduce(function(s,f){ return s+f.hp; },0) + 10*match.myFighters.filter(function(f){ return combatHas(f,"mood"); }).length;
-  match.cpuHpMax = match.cpuFighters.reduce(function(s,f){ return s+f.hp; },0) + 10*match.cpuFighters.filter(function(f){ return combatHas(f,"mood"); }).length;
+  /* チームHPプールは 合計の 6割。半分（5割）にすると 枯渇ゴールが 1試合に
+     0.8回と 頻発して 全問不正解でも 負けにくくなるため、6割で「たまに起きる」程度に おさえる */
+  match.myHpMax = Math.floor((match.myFighters.reduce(function(s,f){ return s+f.hp; },0) + 10*match.myFighters.filter(function(f){ return combatHas(f,"mood"); }).length) * 0.6);
+  match.cpuHpMax = Math.floor((match.cpuFighters.reduce(function(s,f){ return s+f.hp; },0) + 10*match.cpuFighters.filter(function(f){ return combatHas(f,"mood"); }).length) * 0.6);
   match.myHp = match.myHpMax; match.cpuHp = match.cpuHpMax;
   var tb = document.getElementById("tourneyBar");
   if (tourney.active){
@@ -3314,7 +3335,7 @@ function tickMatch(){
   document.getElementById("sbTime").textContent = match.min+"ふん";
   document.getElementById("timeBarFill").style.width = Math.min(100, match.min/90*100)+"%";
   /* おうえんゲージは すこしずつ へる */
-  if (match.gauge>0){ match.gauge = Math.max(0, match.gauge-4); renderGauge(); }
+  if (match.gauge>0){ match.gauge = Math.max(0, match.gauge-5); renderGauge(); }
   /* クイズの 場面（20分・45分・70分）：勝敗の 中心は ここ。
      予定どおり こうげき／まもりの クイズを 出す（quizPlan 参照） */
   if (quizDue()){
@@ -3323,8 +3344,8 @@ function tickMatch(){
     return;
   }
   /* 5v5 統合バトル（育成ゲームの calcDmg 流）：交互に こうげき。
-     シュートが決まって ダメージ50以上で ゴール。その他の ダメージは
-     チームHPプールを けずり、0になると あいてに 1ゴール＋両チームHP半分で再開。 */
+     シュートが決まって ダメージ66以上で ゴール。その他の ダメージは
+     チームHPプール（合計の6割）を けずり、0になると あいてに 1ゴール＋両チームHP半分で再開。 */
   matchCombatTick();
   if (match.min >= 90) endMatch();
 }
@@ -3334,16 +3355,17 @@ function renderGauge(){
 }
 
 /* ================= 5v5 統合バトル（育成ゲームの calcDmg 流） =================
-   チームHPプール＝5人の HP（60＋パワー）の合計。交互に こうげきし、
+   チームHPプール＝5人の HP（60＋パワー）の合計の6割。交互に こうげきし、
    こうげき手は フォーメーション順に ローテーション。わざは ポジションで決まる
    （FWシュート／MFパス／DF・GKタックル、25%でドリブル）。
    シュートは 90%で成功（PK職人は100%）。成功したシュートの
-   ダメージが50以上でゴール。その他のダメージは あいてチームの HPプールを
+   ダメージが66以上でゴール。その他のダメージは あいてチームの HPプールを
    けずり、0になると あいてに 1ゴールが入り、両チームの HP は半分で再開する。
    特殊能力：育成ゲームのバトル効果＋チーム全体への fiveStars 効果を適用する。
-   ひっさつわざ：おうえんゲージ100で つぎの こうげき手の わざ（1試合1人1回）を
-   つかう。トーナメントは ラウンドごとに CPU の パワーを ＋5 する。 */
-var MATCH_GOAL_DMG = 50;
+   ひっさつわざ：おうえんゲージ100で ためた わざを つぎの こうげきで かならず
+   つかう（1試合1人1回）。シールドは 1試合2回まで。
+   トーナメントは ラウンドごとに CPU の パワーを ＋5 する。 */
+var MATCH_GOAL_DMG = 66;
 function combatStyle(p){
   if (p.orig){
     var a = p.atk||0, s = p.spd||0, t = p.tec||0;
@@ -3359,6 +3381,13 @@ function combatFighter(p){
   var pow = p.pow;
   var f = {p:p, name:p.n, pos:p.pos, pow:pow, hp:60+pow, atk:pow, spd:pow, tec:pow, def:Math.floor(pow/2),
     style:combatStyle(p), abilities:(p.abilities||[]).slice(), moves:(p.moves||[]).slice(), usedSp:{}, orig:!!p.orig};
+  if (p.orig){
+    /* オリジナルせんしゅは 育てた ステータスを そのまま 使う。
+       パワー型・スピード型で おなじ パワーでも ダメージが かわる。
+       能力ボーナス（俊足・スピードスター等）は ikPlayerStats ですみなので ここでは 足さない */
+    f.atk = p.atk||pow; f.spd = p.spd||pow; f.tec = p.tec||pow; f.def = p.def||Math.floor(pow/2);
+    return f;
+  }
   if (combatHas(f,"speedstar")) f.spd += 5;
   if (combatHas(f,"dash")) f.spd += 5;
   if (combatHas(f,"onetouch")) f.tec += 5;
@@ -3473,8 +3502,9 @@ function matchUseSpecial(att, def){
   } else if (id==="tornado"){
     var r2 = matchCalcDmg(att, def, IK_MOVES[2], {});
     r2.dmg = Math.max(1, Math.round(r2.dmg/r2.mult*1.5));
-    addEvent(match.min, "🌪️ "+att.name+"の トルネードパス！ かならず せいこう！ "+r2.dmg+"ダメージ！");
-    matchPoolDamage("cpu", r2.dmg, false);
+    addEvent(match.min, "🌪️ "+att.name+"の トルネードパス！ かならず せいこう！ "+r2.dmg+"ダメージ！ ゴール！", true);
+    matchPoolDamage("cpu", r2.dmg, true);
+    matchGoalScored("my", att);
   } else if (id==="wall"){
     match.myWall = true;
     addEvent(match.min, "🛡️ "+att.name+"の アイアンウォール！ つぎの こうげきを ふせぐ！");
@@ -3501,9 +3531,9 @@ function matchAttack(side){
     sfxPick();
     return;
   }
-  /* ひっさつわざ（ゲージ100で ためたもの）：マイチームの こうげきで使う */
-  if (mySide && match.spPending && match.spPending.fighter===att){
-    matchUseSpecial(att, def);
+  /* ひっさつわざ（ゲージ100で ためたもの）：つぎの マイチームの こうげきで かならず使う */
+  if (mySide && match.spPending){
+    matchUseSpecial(match.spPending.fighter, def);
     return;
   }
   var move = matchPickMove(att);
@@ -3533,22 +3563,39 @@ function matchCombatTick(){
   if (match.tick % 2 === 1) matchAttack("my");
   else matchAttack("cpu");
 }
-/* おうえんゲージ100：つぎのマイチームのこうげき手が ひっさつわざを
-   おぼえていれば それを ためる（なければ 従来どおり シールド）。 */
+/* おうえんゲージ100：つぎに こうげきする じゅんばんから 5人全員を みて、
+   まだ つかっていない ひっさつわざを もつ 選手を ためる（タイミングくじ引きに しない）。
+   ためられる わざが なければ シールド。シールドは 1試合 2回まで */
 function matchGaugeFull(){
-  var nxt = match.myFighters ? match.myFighters[(match.myAtkIdx||0)%5] : null;
-  var mv = null;
-  if (nxt){
-    for (var i=0;i<nxt.moves.length;i++){ if (!nxt.usedSp[nxt.moves[i]]){ mv = nxt.moves[i]; break; } }
+  var holder = null, mv = null;
+  if (match.myFighters){
+    for (var k=0;k<5;k++){
+      var f = match.myFighters[((match.myAtkIdx||0)+k)%5];
+      if (!f) continue;
+      for (var i=0;i<f.moves.length;i++){ if (!f.usedSp[f.moves[i]]){ holder = f; mv = f.moves[i]; break; } }
+      if (mv) break;
+    }
   }
-  if (nxt && mv){
-    match.spPending = {fighter:nxt, move:mv};
+  if (holder && mv){
+    match.spPending = {fighter:holder, move:mv};
     var SP_NAMES = {fire:"ファイアシュート", tornado:"トルネードパス", wall:"アイアンウォール", thunder:"イナズマドリブル"};
-    addEvent(match.min, "🔥 ひっさつチャンス！ "+nxt.name+"の "+SP_NAMES[mv]+"が つかえる！");
-    showTelop("ひっさつチャンス！", nxt.name+"の ひっさつわざ！", "chance");
+    addEvent(match.min, "🔥 ひっさつチャンス！ "+holder.name+"の "+SP_NAMES[mv]+"が つかえる！");
+    showTelop("ひっさつチャンス！", holder.name+"の ひっさつわざ！", "chance");
     sfxPick();
     return;
   }
+  if ((match.shieldsUsed||0) >= 2){
+    /* シールドは もう つかえない：ゲージだけ へらして おわる（お知らせは 1回だけ） */
+    match.gauge = 30; renderGauge();
+    if (!match.shieldCapMsg){
+      match.shieldCapMsg = true;
+      addEvent(match.min, "📣 おうえん パワー！ でも シールドは もう つかえない！");
+      showTelop("シールドは おわり！", "つぎの ゲージに ためよう！", "save");
+    }
+    sfxPick();
+    return;
+  }
+  match.shieldsUsed = (match.shieldsUsed||0) + 1;
   match.gauge = 30; renderGauge();
   match.shield = true;
   addEvent(match.min, "📣 おうえん パワー！ まもりが かたくなった！");
@@ -3599,7 +3646,7 @@ function flashGoal(scorer){
 }
 document.getElementById("cheerBtn").addEventListener("click", function(){
   if (!match || match.over) return;
-  match.gauge = Math.min(100, match.gauge + 9);
+  match.gauge = Math.min(100, match.gauge + 6);
   renderGauge(); sfxCheer();
   /* おうえんで チームが ダッシュ！ */
   if (anim) anim.boostUntil = performance.now()/1000 + 1.4;
@@ -3617,6 +3664,12 @@ function endMatch(){
   if (typeof stopMqTimer === "function") stopMqTimer();
   match.paused = false;
   sfxWhistle();
+  /* 引き分けは PK戦で 決める（トーナメント・通常しあい共通）。
+     PKの けっかで 1ゴール ふやしてから もういちど endMatch を よぶ */
+  if (match.my === match.cpu && !match.pkDone){
+    startPkShootout();
+    return;
+  }
   var won = match.my > match.cpu, drew = match.my === match.cpu;
   var word;
   if (won){ word = "🎉 かち！ ゆうしょう級の たたかい！"; totalWins++; }
@@ -3640,8 +3693,10 @@ function endMatch(){
       word = "🎉 かった！ つぎは " + TOURNEY_ROUNDS[tourney.round] + "！";
       rematchBtn.textContent = "つぎの しあい ▶";
     } else if (drew){
-      word = "ひきわけ！ もういちど この あいてと たたかおう";
-      rematchBtn.textContent = "もういちど この あいてと";
+      /* 引き分けは PK戦で 決まるので ここには こない（ねんのための 文言）。
+         再戦は あいてを 抽選し直すので「つぎの あいて」と 書く */
+      word = "ひきわけ！ つぎの あいてと たたかおう";
+      rematchBtn.textContent = "つぎの あいてと ▶";
     } else {
       word = "まけ… トーナメント しゅうりょう。でも ナイスゲーム！";
       tourney.active = false;
@@ -3671,6 +3726,92 @@ document.getElementById("backPickBtn").addEventListener("click", function(){
   document.getElementById("mgrPick").style.display = "block";
   window.scrollTo({top:0});
 });
+
+/* ================= PKせん =================
+   90分で ひきわけの とき、PKせんで 勝敗を 決める（トーナメント・通常しあい共通）。
+   用語クイズの「PK戦は ひきわけで 勝ち負けを 決めるとき」と ルールを あわせる。
+   3ほんずつ けって、タイなら サドンデス。キックは コーナーを タップで えらぶ。
+   キーパー（あいて）は ランダムに とぶ。ゴールした ほうに 1ゴール ふやす */
+var pk = null;
+function startPkShootout(){
+  pk = {round:1, my:0, cpu:0, myKicks:0, cpuKicks:0, phase:"my", done:false};
+  renderPk();
+  document.getElementById("pkOverlay").classList.add("show");
+  showTelop("PKせん！", "ひきわけは PKで きめるよ！", "chance");
+  sfxWhistle();
+}
+function renderPk(){
+  var sc = document.getElementById("pkScore");
+  if (sc) sc.textContent = "マイチーム " + pk.my + " - " + pk.cpu + " あいてチーム";
+  var rd = document.getElementById("pkRound");
+  if (rd) rd.textContent = pk.round <= 3 ? (pk.round + "ほんめ") : ("サドンデス " + (pk.round - 3) + "ほんめ");
+  var body = document.getElementById("pkBody");
+  var msg = document.getElementById("pkMsg");
+  if (msg) msg.textContent = "";
+  if (!body) return;
+  body.innerHTML = "";
+  var q = document.createElement("div");
+  q.className = "mq-q";
+  q.textContent = pk.phase === "my" ? "⚽ シュート！ どっちに ける？" : "🧤 セーブ！ キーパーは どっちに とぶ？";
+  body.appendChild(q);
+  var wrap = document.createElement("div");
+  wrap.className = "mq-choices";
+  ["ひだり","まんなか","みぎ"].forEach(function(corner){
+    var b = document.createElement("button");
+    b.className = "mq-choice";
+    b.textContent = corner;
+    b.addEventListener("click", function(){ resolvePkKick(corner); });
+    wrap.appendChild(b);
+  });
+  body.appendChild(wrap);
+}
+function pkPickCorner(){ return ["ひだり","まんなか","みぎ"][Math.floor(Math.random()*3)]; }
+function resolvePkKick(myPick){
+  if (!pk || pk.done) return;
+  var msg = document.getElementById("pkMsg");
+  if (pk.phase === "my"){
+    var keeper = pkPickCorner();
+    var goal = myPick !== keeper;
+    if (goal){ pk.my++; addEvent(match.min, "⚽ PK！ "+myPick+"に けって ゴール！", true); sfxGoal(); }
+    else { addEvent(match.min, "PK… "+myPick+"に けったけど キーパーに とめられた！"); sfxWrong(); }
+    if (msg) msg.textContent = goal ? ("⚽ ゴール！ キーパーは "+keeper+"に とんだ！") : ("キーパーに とめられた… キーパーは "+keeper+"に とんだ");
+    pk.myKicks++;
+    pk.phase = "cpu";
+  } else {
+    var shooter = pkPickCorner();
+    var saved = myPick === shooter;
+    if (saved){ addEvent(match.min, "🧤 PKセーブ！ "+myPick+"に とんで とめた！"); sfxCrowd(); sfxPick(); }
+    else { pk.cpu++; addEvent(match.min, "あいての PK… "+shooter+"に けられて ゴール…"); sfxWrong(); }
+    if (msg) msg.textContent = saved ? ("🧤 ナイスセーブ！ あいては "+shooter+"に けった！") : ("あいてに ゴールを きめられた… あいては "+shooter+"に けった");
+    pk.cpuKicks++;
+    pk.phase = "my";
+    pk.round++;
+  }
+  renderPk();
+  /* 3ほん ずつ おわったら けっちゃく。タイなら サドンデスへ つづける */
+  if (pk.myKicks >= 3 && pk.cpuKicks >= 3 && pk.myKicks === pk.cpuKicks){
+    if (pk.my !== pk.cpu){ endPkShootout(); return; }
+  }
+}
+function endPkShootout(){
+  pk.done = true;
+  document.getElementById("pkOverlay").classList.remove("show");
+  if (pk.my > pk.cpu){
+    match.my++;
+    document.getElementById("sbMy").textContent = match.my;
+    addEvent(90, "🏆 PKせん "+pk.my+"－"+pk.cpu+" で かち！", true);
+    showTelop("PKせん かち！", pk.my+"－"+pk.cpu+" で かった！", "goal");
+  } else {
+    match.cpu++;
+    document.getElementById("sbCpu").textContent = match.cpu;
+    addEvent(90, "PKせん "+pk.my+"－"+pk.cpu+" で まけ…");
+    showTelop("PKせん まけ…", pk.my+"－"+pk.cpu+" で まけた…", "danger");
+  }
+  sfxWhistle();
+  match.pkDone = true;
+  pk = null;
+  setTimeout(endMatch, 900);
+}
 
 /* ================= じっきょう演出（テロップ＋声＋歓声） =================
    場面ごとに 実況フレーズを 大きく 表示し、端末が 対応していれば
@@ -3807,7 +3948,8 @@ function startMatchQuiz(attack, kind){
   match.paused = true;
   match.quizUsed++;
   var type = pickMqType();
-  mq = {attack:attack, kind:kind, type:type, done:false, timedOut:false, player:null, answer:[], tiles:[]};
+  mq = {attack:attack, kind:kind, type:type, done:false, timedOut:false, player:null, answer:[], tiles:[],
+    timeLimit: type==="name" ? 15 : QUIZ_TIME_LIMIT};
   var box = document.getElementById("mqBox");
   box.classList.toggle("defense", !attack);
   document.getElementById("mqSituation").innerHTML = attack
@@ -4088,8 +4230,11 @@ function renderZukan(){
   var grid = document.getElementById("zukanGrid");
   grid.innerHTML = "";
   var ownedCount = PLAYERS.filter(function(p){ return save.owned.indexOf(p.n)>=0; }).length;
+  /* オリジナルせんしゅ（育成で つくった せんしゅ）も ずかんに のせる */
+  var origs = (typeof origList === "function" ? origList() : []).filter(function(p){ return zukanPos==="ALL" || p.pos===zukanPos; });
+  origs.sort(function(a,b){ return (b.pow-a.pow) || a.n.localeCompare(b.n, "ja"); });
   var prog = document.getElementById("zukanProgress");
-  if (prog) prog.innerHTML = "あつめた せんしゅ <b>"+ownedCount+" / "+PLAYERS.length+"</b> ｜ コンプリートまで あと <b>"+(PLAYERS.length-ownedCount)+"</b> にん！";
+  if (prog) prog.innerHTML = "あつめた せんしゅ <b>"+ownedCount+" / "+PLAYERS.length+"</b> ｜ コンプリートまで あと <b>"+(PLAYERS.length-ownedCount)+"</b> にん！" + (origs.length ? " ｜ オリジナル <b>"+origs.length+"</b> にん" : "");
   var list = zukanSorted(PLAYERS.filter(function(p){ return zukanPos==="ALL" || p.pos===zukanPos; }));
   var countryCounts = {};
   list.forEach(function(p){ countryCounts[p.c] = (countryCounts[p.c]||0)+1; });
@@ -4118,6 +4263,15 @@ function renderZukan(){
       grid.appendChild(lockedCard(p));
     }
   });
+  if (origs.length){
+    var oh = document.createElement("div");
+    oh.className = "zukan-group-head";
+    oh.innerHTML = "<span>⭐ オリジナルせんしゅ</span><span class=\"gh-count\">"+origs.length+"にん</span>";
+    grid.appendChild(oh);
+    origs.forEach(function(p){
+      grid.appendChild(playerCard(p, false, function(){ showZukanDetail(p); }));
+    });
+  }
 }
 document.querySelectorAll(".zpos-btn").forEach(function(b){
   b.addEventListener("click", function(){
@@ -4154,6 +4308,34 @@ function showLockedDetail(p){
 }
 function showZukanDetail(p){
   var d = document.getElementById("zukanDetail");
+  if (p.orig){
+    /* オリジナルせんしゅの くわしい画面：育てた ステータス・能力・ひっさつわざを みせる */
+    var abNames = (p.abilities||[]).map(function(id){ return (typeof IK_ABILITIES!=="undefined" && IK_ABILITIES[id]) ? IK_ABILITIES[id].emoji+IK_ABILITIES[id].name : ""; }).filter(function(x){ return !!x; });
+    var mvNames = (p.moves||[]).map(function(id){ return (typeof IK_SP_MOVES!=="undefined" && IK_SP_MOVES[id]) ? IK_SP_MOVES[id].emoji+IK_SP_MOVES[id].name : ""; }).filter(function(x){ return !!x; });
+    d.innerHTML =
+      '<div class="zd-row"><div class="avatar">'+avatarSVG(p,110)+'</div>'
+      + '<div><div class="zd-name">'+p.n+'</div>'
+      + '<div style="font-weight:800;color:var(--ink2);">オリジナルせんしゅ（'+p.pos+'）</div></div></div>'
+      + '<div class="zd-table">'
+      + '<div><span class="k">せばんごう</span><span>'+p.no+'</span></div>'
+      + '<div><span class="k">ポジション</span><span>'+p.pos+'（'+POS_JP[p.pos]+'）</span></div>'
+      + '<div><span class="k">パワー</span><span>'+p.pow+'</span></div>'
+      + '<div><span class="k">こうげき</span><span>'+(p.atk||0)+'</span></div>'
+      + '<div><span class="k">すばやさ</span><span>'+(p.spd||0)+'</span></div>'
+      + '<div><span class="k">テクニック</span><span>'+(p.tec||0)+'</span></div>'
+      + '<div><span class="k">しゅび</span><span>'+(p.def||0)+'</span></div>'
+      + '</div>'
+      + (abNames.length ? '<div class="zd-hint">とくしゅのうりょく： '+abNames.join('・')+'</div>' : '')
+      + (mvNames.length ? '<div class="zd-hint">ひっさつわざ： '+mvNames.join('・')+'</div>' : '')
+      + '<div style="margin-top:14px;"><button class="btn btn-navy" id="zdToTeam">この せんしゅを チームに いれる</button></div>';
+    d.classList.add("show");
+    document.getElementById("zdToTeam").addEventListener("click", function(){
+      if (myTeam.indexOf(p)<0 && myTeam.length<5){ addToTeam(p); renderPick(); }
+      sfxPick(); showView("mgr");
+    });
+    d.scrollIntoView({behavior:"smooth", block:"start"});
+    return;
+  }
   var kanaSpans = splitKana(p.n).map(function(ch){ return '<span class="zd-kana">'+ch+'</span>'; }).join("・");
   d.innerHTML =
     '<div class="zd-row"><div class="avatar">'+avatarSVG(p,110)+'</div>'
@@ -4178,10 +4360,13 @@ function showZukanDetail(p){
   d.scrollIntoView({behavior:"smooth", block:"start"});
 }
 /* ================= セーブコード（書き出し・読み込み） =================
-   進捗（コイン・コレクション・XP・トロフィー）を 文字列コードに 変換する。
-   メモに 残しておけば、データが 消えても コードを 貼るだけで 復元できる */
+   進捗（コイン・コレクション・XP・トロフィー＋育成データ）を 文字列コードに 変換する。
+   メモに 残しておけば、データが 消えても コードを 貼るだけで 復元できる。
+   育成データ（オリジナル選手・育成中の選手・育成ずかん）も ふくむので、
+   コードで 他の 端末に もどしても 育成の 進行は 消えない。旧コード（ik なし）も よめる */
 function saveToCode(){
-  var payload = {v:1, coins:save.coins, xp:save.xp, owned:save.owned, trophies:save.trophies, packs:save.packs};
+  var payload = {v:1, coins:save.coins, xp:save.xp, owned:save.owned, trophies:save.trophies, packs:save.packs,
+    ik:(typeof ikSaveSnapshot==="function" ? ikSaveSnapshot() : null)};
   var bytes = new TextEncoder().encode(JSON.stringify(payload));
   var bin = "";
   bytes.forEach(function(b){ bin += String.fromCharCode(b); });
@@ -4203,7 +4388,8 @@ function codeToSave(code){
   STARTERS.forEach(function(nm){ if (owned.indexOf(nm) < 0) owned.push(nm); });
   return {
     coins: Math.max(0, obj.coins|0), xp: Math.max(0, obj.xp|0), owned: owned,
-    trophies: Math.max(0, obj.trophies|0), packs: Math.max(0, obj.packs|0)
+    trophies: Math.max(0, obj.trophies|0), packs: Math.max(0, obj.packs|0),
+    ik: (obj.ik && typeof obj.ik === "object") ? obj.ik : null
   };
 }
 function rankNameFor(xp){
@@ -4248,16 +4434,22 @@ document.getElementById("saveImportBtn").addEventListener("click", function(){
     return;
   }
   document.getElementById("saveConfirmText").textContent =
-    "この データに 上書きする？ コイン " + pendingImport.coins + " まい ｜ あつめた せんしゅ " + pendingImport.owned.length + " にん ｜ ランク「" + rankNameFor(pendingImport.xp) + "」｜ トロフィー " + pendingImport.trophies + " こ";
+    "この データに 上書きする？ コイン " + pendingImport.coins + " まい ｜ あつめた せんしゅ " + pendingImport.owned.length + " にん ｜ ランク「" + rankNameFor(pendingImport.xp) + "」｜ トロフィー " + pendingImport.trophies + " こ"
+    + ((pendingImport.ik && Array.isArray(pendingImport.ik.originals)) ? " ｜ オリジナル " + pendingImport.ik.originals.length + " にん" : "");
   document.getElementById("saveConfirmBox").style.display = "block";
   setSaveMsg("", false);
   sfxTap();
 });
 document.getElementById("saveConfirmYes").addEventListener("click", function(){
   if (!pendingImport) return;
+  var importIk = pendingImport.ik || null;
+  delete pendingImport.ik;
   save = pendingImport;
   pendingImport = null;
+  /* 育成データも 復元する（旧コードには ないので そのまま） */
+  if (importIk && typeof ikRestoreData === "function") ikRestoreData(importIk);
   persist(); renderWallet(); renderPick(); renderZukan(); renderSaveSlots();
+  if (typeof ikRender === "function"){ try{ ikRender(); }catch(e){} }
   document.getElementById("saveConfirmBox").style.display = "none";
   document.getElementById("saveCodeIn").value = "";
   setSaveMsg("データを もどしたよ！ つづきから あそべるよ。", true);
@@ -4281,12 +4473,18 @@ function setSlotMsg(txt){
 function escapeHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function escapeAttr(s){ return escapeHtml(s).replace(/"/g,"&quot;"); }
 function freshSlotData(name){
-  return {name:name, coins:100, xp:0, owned:STARTERS.slice(), trophies:0, packs:0};
+  return {name:name, coins:100, xp:0, owned:STARTERS.slice(), trophies:0, packs:0, ik:null};
 }
 function applySlotData(d){
   save.coins = d.coins; save.xp = d.xp; save.owned = d.owned.slice();
   save.trophies = d.trophies; save.packs = d.packs;
   STARTERS.forEach(function(nm){ if (save.owned.indexOf(nm) < 0) save.owned.push(nm); });
+  /* 育成データも スロットごとに 切りかえる。
+     ik あり→復元、ik が null（新しい スロット）→はじめから、なし（旧スロット）→今の育成を そのまま */
+  if (typeof ikRestoreData === "function" || typeof ikResetData === "function"){
+    if (d.ik && typeof d.ik === "object" && typeof ikRestoreData === "function") ikRestoreData(d.ik);
+    else if (d.ik === null && typeof ikResetData === "function") ikResetData();
+  }
 }
 function resetTeamSelection(){
   myTeam = [];
@@ -4607,60 +4805,6 @@ function ikPaintCanvases(animOnly){
       sc.fillStyle=IK_PAL.gold; sc.fillRect(Math.round(st2.width/2)-14, st2.height-10, 28, 3);
     }
   }
-  /* 試合ピッチ */
-  var pc2=document.getElementById('pitch');
-  if(pc2) ikPaintPitch(pc2);
-  /* ミニゲームのタイミングバー */
-  var mg=document.getElementById('mgcv');
-  if(mg && IK_MG && (IK_MG.type==='shoot'||IK_MG.type==='pass')) ikPaintMgBar(mg);
-}
-function ikPaintPitch(cv){
-  var ctx=cv.getContext('2d');
-  var W=cv.width, H=cv.height;
-  ctx.clearRect(0,0,W,H);
-  var stripe=12, sy=0, alt=0;
-  while(sy<H){ ctx.fillStyle=alt%2?IK_PAL.gd:IK_PAL.grass; ctx.fillRect(0,sy,W,Math.min(stripe,H-sy)); sy+=stripe; alt++; }
-  ctx.fillStyle=IK_PAL.wht; ctx.fillRect(Math.round(W/2)-1, 0, 2, H);
-  ikPixelRing(ctx, Math.round(W/2), Math.round(H/2), 16, IK_PAL.wht);
-  ctx.fillStyle=IK_PAL.wht; ctx.fillRect(0, Math.round(H/2)-16, 4, 32);
-  ctx.fillStyle=IK_PAL.wht; ctx.fillRect(W-4, Math.round(H/2)-16, 4, 32);
-  if(!IK_B) return;
-  var mePos=[[16,26],[34,58],[52,20],[44,86]];
-  var foePos=[[W-24,26],[W-42,58],[W-60,20],[W-52,86]];
-  for(var i=0;i<4;i++){
-    var fl=(IK_B.flash && IK_B.flashSide==='me' && Date.now()<IK_B.flashUntil);
-    ikDrawDoll(ctx, ikDollUni(IK_B.me), IK_B.me.hair||'#3a2a1c', '', mePos[i][0], mePos[i][1], 26, 26, false, fl);
-    var fl2=(IK_B.flash && IK_B.flashSide==='foe' && Date.now()<IK_B.flashUntil);
-    ikDrawDoll(ctx, ikDollUni(IK_B.foe), IK_B.foe.hair||'#3a2a1c', '', foePos[i][0], foePos[i][1], 26, 26, false, fl2);
-  }
-  /* ボール（炎の軌跡つき） */
-  var bx=Math.round(W/2)-6, by=Math.round(H/2)-6;
-  if(IK_B.fire){
-    var p=IK_B.fire.p;
-    var x0=IK_B.fire.from==='me'?40:W-52, x1=IK_B.fire.from==='me'?W-52:40;
-    bx=Math.round(x0+(x1-x0)*p)-6; by=Math.round(H/2)-6+Math.round(Math.sin(p*Math.PI)*-14);
-    for(var t=0;t<4;t++){
-      var tp=Math.max(0,p-t*0.08);
-      var tx=Math.round(x0+(x1-x0)*tp)-6, ty=Math.round(H/2)-6+Math.round(Math.sin(tp*Math.PI)*-14);
-      ctx.fillStyle=t%2?IK_PAL.sun:IK_PAL.sunset; ctx.fillRect(tx, ty, 10, 10);
-    }
-    ctx.fillStyle=IK_PAL.yel; ctx.fillRect(bx-2, by-2, 16, 16);
-  }
-  ikDrawBall(ctx, bx, by, 3);
-}
-function ikPaintMgBar(cv){
-  var ctx=cv.getContext('2d');
-  var W=cv.width, H=cv.height;
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle=IK_PAL.cream; ctx.fillRect(0,0,W,H);
-  var zoneW=Math.round(W*0.18);
-  var zx=Math.round(IK_MG.zone/100*W);
-  ctx.fillStyle=IK_PAL.grass; ctx.fillRect(zx, 0, zoneW, H);
-  ctx.fillStyle=IK_PAL.dark; ctx.fillRect(zx, 0, 3, H); ctx.fillRect(zx+zoneW-3, 0, 3, H);
-  var mx=Math.round(IK_MG.pos/100*W);
-  ctx.fillStyle=IK_PAL.red; ctx.fillRect(mx-5, 0, 10, H);
-  ctx.fillStyle=IK_PAL.dark; ctx.fillRect(mx-5, 0, 2, H); ctx.fillRect(mx+3, 0, 2, H);
-  ikDrawBall(ctx, mx-7, Math.round(H/2)-7, 3);
 }
 setInterval(function(){ IK_FRAME=(IK_FRAME+1)%2; try{ ikPaintCanvases(true); }catch(e){} }, 450);
 /* PLAYERS はファイブスターズ側の共通データ（200人）を使う */
@@ -4690,7 +4834,7 @@ function ikPlayerPos(pl){
   if(pl.pi>=0&&PLAYERS[pl.pi]) return PLAYERS[pl.pi].pos;
   return 'FW';
 }
-function ikDefaultSlot(){ return {players:[], active:0, points:0}; }
+function ikDefaultSlot(){ return {players:[], active:0}; }
 function ikLoadSave(){
   try{ var s=JSON.parse(localStorage.getItem(IK_KEY)); if(s&&s.slots) return s; }catch(e){}
   return {slot:0, zukan:{}, sound:true, originals:[], slots:[ikDefaultSlot(), ikDefaultSlot()]};
@@ -4722,7 +4866,138 @@ IK_S.slots.forEach(function(sl){
   });
 });
 if(!IK_S.originals) IK_S.originals=[];
-function ikSave(){ try{ localStorage.setItem(IK_KEY, JSON.stringify(IK_S)); }catch(e){} }
+function ikSave(){
+  try{ localStorage.setItem(IK_KEY, JSON.stringify(IK_S)); }catch(e){}
+  /* スロットにも 育成データを 控えておく（セーブコード・スロット共有用）。
+     persist() が よばれると snapshotSave でも おなじものを 書く */
+  try{
+    if (typeof slotsData !== "undefined" && slotsData && slotsData.slots && slotsData.active>=0 && slotsData.slots[slotsData.active] && typeof ikSaveSnapshot === "function"){
+      slotsData.slots[slotsData.active].ik = ikSaveSnapshot();
+      if (typeof persistSlots === "function") persistSlots();
+    }
+  }catch(e){}
+}
+
+/* ================= セーブコード・スロット共有（育成データ） =================
+   セーブコードと 3スロットに 育成データ（オリジナル選手・育成中の選手・
+   育成ずかん・育成スロット）を ふくめる。ポイント制度は 廃止したので ふくめない。
+   育成の 本体は IK_KEY の IK_S が 正。ここは コード・スロットで 持ち運ぶための
+   スナップショットと 復元だけを あつかう */
+function ikCleanPlayer(pl){
+  if (!pl || typeof pl !== "object") return null;
+  var POS = ["FW","MF","DF","GK"];
+  var c = {};
+  c.pi = (typeof pl.pi === "number" && pl.pi >= -1 && pl.pi < PLAYERS.length) ? pl.pi : -1;
+  c.pos = (typeof pl.pos === "string" && POS.indexOf(pl.pos) >= 0) ? pl.pos : "FW";
+  c.no = Math.max(1, Math.min(99, pl.no|0 || 10));
+  c.stage = Math.max(0, Math.min(4, pl.stage|0 || 0));
+  c.exp = Math.max(0, pl.exp|0 || 0);
+  c.pow = Math.max(0, pl.pow|0 || 0); c.spd = Math.max(0, pl.spd|0 || 0);
+  c.tec = Math.max(0, pl.tec|0 || 0); c.def = Math.max(0, pl.def|0 || 0);
+  c.care = {};
+  ["shoot","dribble","pass","defend","keeper"].forEach(function(k){
+    c.care[k] = Math.max(0, (pl.care && pl.care[k])|0 || 0);
+  });
+  c.need = (typeof pl.need === "string") ? pl.need : "shoot";
+  c.reqHit = Math.max(0, pl.reqHit|0 || 0);
+  c.wins = Math.max(0, pl.wins|0 || 0);
+  c.greatCount = Math.max(0, pl.greatCount|0 || 0);
+  c.moves = Array.isArray(pl.moves) ? pl.moves.filter(function(id){ return typeof id === "string" && !!IK_SP_MOVES[id]; }) : [];
+  c.abilities = Array.isArray(pl.abilities) ? pl.abilities.filter(function(id){ return typeof id === "string" && !!IK_ABILITIES[id]; }) : [];
+  if (pl.branch) c.branch = String(pl.branch);
+  if (pl.raised) c.raised = true;
+  if (pl.completed) c.completed = true;
+  if (pl.customName) c.customName = String(pl.customName).slice(0, 12);
+  if (pl.finalPow) c.finalPow = Math.max(0, Math.min(105, pl.finalPow|0));
+  c.uid = pl.uid ? String(pl.uid).slice(0, 40) : ("u" + Date.now() + Math.floor(Math.random()*1000000));
+  if (pl.hair) c.hair = String(pl.hair).slice(0, 20);
+  if (pl.uni) c.uni = String(pl.uni).slice(0, 20);
+  if (pl.kid) c.kid = true;
+  if (pl.kidNo) c.kidNo = pl.kidNo|0;
+  return c;
+}
+function ikSaveSnapshot(){
+  if (typeof IK_S === "undefined" || !IK_S) return null;
+  var seen = {};
+  var origs = (IK_S.originals||[]).map(function(o){
+    if (!o || typeof o !== "object" || !o.uid) return null;
+    return {
+      uid: String(o.uid).slice(0, 40), name: String(o.name||"").slice(0, 12),
+      pos: (typeof o.pos === "string" && ["FW","MF","DF","GK"].indexOf(o.pos)>=0) ? o.pos : "FW",
+      pow: Math.max(0, Math.min(105, o.pow|0 || 0)),
+      atk: Math.max(0, o.atk|0 || 0), spd: Math.max(0, o.spd|0 || 0),
+      tec: Math.max(0, o.tec|0 || 0), def: Math.max(0, o.def|0 || 0),
+      abilities: Array.isArray(o.abilities) ? o.abilities.filter(function(id){ return typeof id === "string" && !!IK_ABILITIES[id]; }) : [],
+      moves: Array.isArray(o.moves) ? o.moves.filter(function(id){ return typeof id === "string" && !!IK_SP_MOVES[id]; }) : [],
+      uni: String(o.uni||"#0091ff").slice(0, 20), hair: String(o.hair||"#3a2a1c").slice(0, 20),
+      no: Math.max(1, Math.min(99, o.no|0 || 10)), stage: Math.max(0, Math.min(4, o.stage|0 || 0))
+    };
+  }).filter(function(o){ if (!o) return false; if (seen[o.uid]) return false; seen[o.uid] = true; return true; });
+  var slots = (IK_S.slots||[]).slice(0, 2).map(function(sl){
+    if (!sl || typeof sl !== "object") return {players:[], active:0};
+    var ps = Array.isArray(sl.players) ? sl.players.map(ikCleanPlayer).filter(function(x){ return !!x; }) : [];
+    return {players:ps, active: Math.max(0, Math.min(Math.max(0, ps.length-1), sl.active|0 || 0))};
+  });
+  while (slots.length < 2) slots.push({players:[], active:0});
+  var zukan = {};
+  Object.keys(IK_S.zukan||{}).forEach(function(k){
+    var i = parseInt(k, 10);
+    if (i >= 0 && i < PLAYERS.length && IK_S.zukan[k]) zukan[i] = true;
+  });
+  return {originals:origs, slots:slots, zukan:zukan, slot:(IK_S.slot===1?1:0)};
+}
+function ikRestoreData(d){
+  /* セーブコード・スロットからの 育成データ復元。旧データ（ik なし）は そのまま */
+  if (!d || typeof d !== "object") return false;
+  if (typeof IK_S === "undefined" || !IK_S) return false;
+  if (Array.isArray(d.originals)){
+    var seen = {};
+    IK_S.originals = d.originals.map(function(o){
+      if (!o || typeof o !== "object" || !o.uid) return null;
+      return {
+        uid: String(o.uid).slice(0, 40), name: String(o.name||"").slice(0, 12),
+        pos: (typeof o.pos === "string" && ["FW","MF","DF","GK"].indexOf(o.pos)>=0) ? o.pos : "FW",
+        pow: Math.max(0, Math.min(105, o.pow|0 || 0)),
+        atk: Math.max(0, o.atk|0 || 0), spd: Math.max(0, o.spd|0 || 0),
+        tec: Math.max(0, o.tec|0 || 0), def: Math.max(0, o.def|0 || 0),
+        abilities: Array.isArray(o.abilities) ? o.abilities.filter(function(id){ return typeof id === "string" && !!IK_ABILITIES[id]; }) : [],
+        moves: Array.isArray(o.moves) ? o.moves.filter(function(id){ return typeof id === "string" && !!IK_SP_MOVES[id]; }) : [],
+        uni: String(o.uni||"#0091ff").slice(0, 20), hair: String(o.hair||"#3a2a1c").slice(0, 20),
+        no: Math.max(1, Math.min(99, o.no|0 || 10)), stage: Math.max(0, Math.min(4, o.stage|0 || 0))
+      };
+    }).filter(function(o){ if (!o) return false; if (seen[o.uid]) return false; seen[o.uid] = true; return true; });
+  }
+  if (Array.isArray(d.slots)){
+    var ns = d.slots.slice(0, 2).map(function(sl){
+      if (!sl || typeof sl !== "object") return {players:[], active:0};
+      var ps = Array.isArray(sl.players) ? sl.players.map(ikCleanPlayer).filter(function(x){ return !!x; }) : [];
+      return {players:ps, active: Math.max(0, Math.min(Math.max(0, ps.length-1), sl.active|0 || 0))};
+    });
+    while (ns.length < 2) ns.push({players:[], active:0});
+    IK_S.slots = ns;
+  }
+  if (d.zukan && typeof d.zukan === "object"){
+    var zk = {};
+    Object.keys(d.zukan).forEach(function(k){
+      var i = parseInt(k, 10);
+      if (i >= 0 && i < PLAYERS.length && d.zukan[k]) zk[i] = true;
+    });
+    IK_S.zukan = zk;
+  }
+  if (d.slot === 0 || d.slot === 1) IK_S.slot = d.slot;
+  /* オリジナル選手の キャッシュを 捨てて 作り直す */
+  if (typeof origPlayerCache !== "undefined") origPlayerCache = {};
+  ikSave();
+  return true;
+}
+function ikResetData(){
+  /* 新しい スロットを つくるとき：育成データも はじめから にする */
+  if (typeof IK_S === "undefined" || !IK_S) return;
+  IK_S.slot = 0; IK_S.zukan = {}; IK_S.originals = [];
+  IK_S.slots = [ikDefaultSlot(), ikDefaultSlot()];
+  if (typeof origPlayerCache !== "undefined") origPlayerCache = {};
+  ikSave();
+}
 function ikCurSlot(){ return IK_S.slots[IK_S.slot]; }
 function ikActivePlayer(){ var sl=ikCurSlot(); return sl.players.length? sl.players[sl.active] : null; }
 
@@ -4742,7 +5017,7 @@ function ikPlayerStats(pl){
   var b=ikBaseStats(pl.pi, pl.stage, (pl.pi<0?(pl.finalPow||0):0));
   return {
     hp: b.hp + Math.floor(pl.exp/10),
-    atk: b.atk + pl.pow + (ikHasAbility(pl,'captain')?5:0) + ((ikHasAbility(pl,'supersub') && IK_B && (IK_B.turn||0)>=4)?5:0),
+    atk: b.atk + pl.pow + (ikHasAbility(pl,'captain')?5:0),
     spd: b.spd + pl.spd + (ikHasAbility(pl,'dash')?5:0) + (ikHasAbility(pl,'speedstar')?5:0),
     tec: b.tec + pl.tec + (ikHasAbility(pl,'onetouch')?5:0),
     def: b.def + (pl.def||0) + (ikHasAbility(pl,'heading')?3:0)
@@ -4822,8 +5097,9 @@ function ikIsSoleMax(c, kind){
   }
   return true;
 }
-/* 新スキル10個の獲得チェック：練習後と対戦勝利後に呼ぶ。条件を満たしたものを表の順で1つ返す。
-   最大3つ・重複なしは grantAbility 側でも守る。条件は練習回数・おねがい達成数・対戦勝利数。 */
+/* 新スキル10個の獲得チェック：練習後に呼ぶ。条件を満たしたものを表の順で1つ返す。
+   最大3つ・重複なしは grantAbility 側でも守る。条件は練習回数・おねがい達成数。
+   （対戦は なくなったので、勝負強さ＝れんしゅう40回、スーパーサブ＝おねがい15回に した） */
 function ikCheckNewSkills(pl){
   if(!pl) return null;
   if((pl.abilities||[]).length>=3) return null;
@@ -4833,12 +5109,12 @@ function ikCheckNewSkills(pl){
   if(ok('fk') && (c.shoot||0)>=20) return 'fk';
   if(ok('pk') && (ikPlayerPos(pl)==='GK' ? (c.keeper||0)>=15 : (c.shoot||0)>=15)) return 'pk';
   if(ok('heading') && (c.shoot||0)>=10 && (c.defend||0)>=10) return 'heading';
-  if(ok('clutch') && (pl.wins||0)>=5) return 'clutch';
+  if(ok('clutch') && tot>=40) return 'clutch';
   if(ok('mood') && (pl.reqHit||0)>=5) return 'mood';
   if(ok('ironman') && tot>=30) return 'ironman';
   if(ok('speedstar') && (c.dribble||0)>=15) return 'speedstar';
   if(ok('onetouch') && (c.pass||0)>=15) return 'onetouch';
-  if(ok('supersub') && (pl.wins||0)>=3) return 'supersub';
+  if(ok('supersub') && (pl.reqHit||0)>=15) return 'supersub';
   return null;
 }
 function ikAbilityForPractice(pl){
@@ -5039,7 +5315,7 @@ var IK_SCREEN='home';
 var IK_MSG='';
 function ikEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 function ikSetMsg(t){ IK_MSG=t; ikRender(); }
-function ikGo(sc){ ikMgClear(); if(sc==='battle' && !IK_B) sc='battleSelect'; if(sc==='care') sc='home'; if(sc==='gacha') IK_GACHA_LAST=null; IK_SCREEN=sc; IK_MSG=''; IK_HELPER=null; ikRender(); }
+function ikGo(sc){ if(sc==='care') sc='home'; IK_SCREEN=sc; IK_MSG=''; IK_HELPER=null; ikRender(); }
 function ikSegBar(icon, val, max, cls){
   var n=10, on=Math.round(Math.max(0,Math.min(max,val))/max*n);
   var h='<div class="tbar"><span class="tic">'+icon+'</span><div class="segs">';
@@ -5061,7 +5337,6 @@ function ikSubBar(){
   var sl=ikCurSlot();
   var myN=(IK_S.originals?IK_S.originals.length:0);
   return '<div class="subbar"><span class="chip">プレイヤー'+(IK_S.slot+1)+'</span>'+
-    '<span class="chip">⭐ '+sl.points+'</span>'+
     '<button class="chip" onclick="ikGo(\'myteam\')">⭐ マイチーム '+myN+'人</button>'+
     '<button class="chip" onclick="ikToggleSound()">'+(IK_S.sound?'🔊':'🔇')+'</button></div>';
 }
@@ -5075,7 +5350,6 @@ function ikRenderHome(){
       '<div class="panel center" style="width:100%;"><div class="big">まだ せんしゅが いないよ！</div>'+
       '<div class="mid">ポジションと せばんごうを えらんで<br>育成スタート！</div></div></div>'+
       '<button class="widebtn orange" onclick="ikGo(\'scout\')">⚽ はじめる</button>'+
-      '<button class="widebtn pink" onclick="ikGo(\'gacha\')">🌟 ガチャ</button>'+
       '<button class="widebtn gray" onclick="ikGo(\'help\')">❓ あそびかた</button>'+
       '<button class="widebtn gray" onclick="ikSwitchSlot()">🔄 プレイヤー'+(IK_S.slot===0?2:1)+'にする</button>';
     return h;
@@ -5109,11 +5383,7 @@ function ikRenderHome(){
       '<button class="bigbtn p5 b-green" onclick="ikDoTrain(\'pass\')">🤝<small>パス</small></button>'+
       '<button class="bigbtn p5 b-orange" onclick="ikDoTrain(\'defend\')">🛡️<small>守備</small></button>'+
       '<button class="bigbtn p5 b-purple" onclick="ikDoTrain(\'keeper\')">🧤<small>キーパー</small></button></div>';
-  h+='<div class="btnrow4">'+
-    '<button class="widebtn orange" style="flex:1;min-width:0;margin:6px 0;padding:12px 2px;font-size:12px;" onclick="ikGo(\'battleSelect\')">⚔️ たたかう</button>'+
-    '<button class="widebtn pink" style="flex:1;min-width:0;margin:6px 0;padding:12px 2px;font-size:12px;" onclick="ikGo(\'gacha\')">🌟 ガチャ</button>'+
-    '<button class="widebtn green" style="flex:1;min-width:0;margin:6px 0;padding:12px 2px;font-size:12px;" onclick="ikGo(\'mgSelect\')">🎮 ミニゲーム</button>'+
-    '<button class="widebtn gray" style="flex:1;min-width:0;margin:6px 0;padding:12px 2px;font-size:12px;" onclick="ikGo(\'help\')">❓ あそびかた</button></div>';
+  h+='<button class="widebtn gray" style="margin:6px 0;" onclick="ikGo(\'help\')">❓ あそびかた</button>';
   }
   if(sl.players.length>1){
     h+='<div class="center" style="margin-top:8px;">';
@@ -5304,48 +5574,10 @@ function ikRenderMyTeam(){
   return h;
 }
 
-/* ================= ガチャ ================= */
-var IK_GACHA_LAST=null;
-function ikRenderGacha(){
-  var sl=ikCurSlot();
-  var h='<div class="panel center"><h2>🌟 スカウトガチャ</h2><div class="mid">⭐ '+sl.points+'（1回 10ポイント）</div>';
-  if(IK_GACHA_LAST!=null){
-    h+='<div class="big" style="margin:8px 0;">🎉 ゲット！</div>'+ikFsCard(IK_GACHA_LAST, true)+
-      '<button class="widebtn orange" onclick="ikGo(\'home\')">🏠 ホームにもどる</button>'+
-      '<button class="widebtn gray" onclick="ikGachaAgain()">🎰 もう1回 ガチャ</button></div>';
-    return h;
-  }
-  if(IK_MSG) h+='<div class="mid" style="margin:8px 0;">'+ikEsc(IK_MSG)+'</div>';
-  h+='<div style="font-size:88px;">🎰</div>'+
-    '<div class="mid">たたかって ポイントを ためよう！</div>'+
-    '<div class="small">チームは 3人まで</div></div>'+
-    '<button class="widebtn pink" onclick="ikDoGacha()">🌟 10ポイントで スカウト</button>'+
-    '<button class="widebtn gray" onclick="ikGo(\'home\')">← もどる</button>';
-  return h;
-}
-function ikDoGacha(){
-  var sl=ikCurSlot();
-  if(sl.points<10){ ikSetMsg('ポイントが たりないよ！'); return; }
-  if(sl.players.length>=3){ ikSetMsg('チームは もう いっぱい！（3人まで）'); return; }
-  sl.points-=10;
-  var owned={}; sl.players.forEach(function(q){ owned[q.pi]=1; });
-  var pool=[];
-  PLAYERS.forEach(function(p,i){ if(!owned[i]) pool.push(i); });
-  var pi=pool.length? pool[Math.floor(Math.random()*pool.length)] : Math.floor(Math.random()*PLAYERS.length);
-  var pl=ikNewPlayer(pi);
-  sl.players.push(pl); sl.active=sl.players.length-1;
-  ikUnlockZukan(pi); ikSave();
-  ikFanfare(); ikConfetti();
-  IK_GACHA_LAST=pi; IK_SCREEN='gacha'; IK_MSG='';
-  ikRender();
-}
-function ikGachaAgain(){ IK_GACHA_LAST=null; ikRender(); }
-
 /* ================= あそびかた ================= */
 function ikRenderHelp(){
   return '<div class="panel"><h2>❓ あそびかた</h2>'+
   '<div class="help-row"><span class="hic">⚽</span><span>⚽ はじめる → ポジションと せばんごうを えらんで 育成スタート！</span></div>'+
-  '<div class="help-row"><span class="hic">🌟</span><span>ガチャで ほんものの せんしゅも 仲間に</span></div>'+
   '<div class="help-row"><span class="hic">⚽</span><span>シュート練習 → パワー</span></div>'+
   '<div class="help-row"><span class="hic">💨</span><span>ドリブル練習 → すばやさ</span></div>'+
   '<div class="help-row"><span class="hic">🤝</span><span>パス練習 → テクニック</span></div>'+
@@ -5364,17 +5596,15 @@ function ikRenderHelp(){
   '<div class="help-row"><span class="hic">🎯</span><span>フリーキック職人：シュート 20回</span></div>'+
   '<div class="help-row"><span class="hic">🥅</span><span>PK職人：シュート 15回（GKはキーパー 15回）</span></div>'+
   '<div class="help-row"><span class="hic">🦅</span><span>ヘディング王：シュート 10回＋守備 10回</span></div>'+
-  '<div class="help-row"><span class="hic">🔥</span><span>勝負強さ：対戦で 5回勝つ</span></div>'+
+  '<div class="help-row"><span class="hic">🔥</span><span>勝負強さ：れんしゅう 40回</span></div>'+
   '<div class="help-row"><span class="hic">🌈</span><span>ムードメーカー：おねがい 5回</span></div>'+
   '<div class="help-row"><span class="hic">💪</span><span>鉄人：れんしゅう 30回</span></div>'+
   '<div class="help-row"><span class="hic">🏃</span><span>スピードスター：ドリブル 15回</span></div>'+
   '<div class="help-row"><span class="hic">🤝</span><span>ワンタッチ職人：パス 15回</span></div>'+
-  '<div class="help-row"><span class="hic">⭐</span><span>スーパーサブ：対戦で 3回勝つ</span></div>'+
+  '<div class="help-row"><span class="hic">⭐</span><span>スーパーサブ：おねがい 15回</span></div>'+
   '<div class="help-row"><span class="hic">🎲</span><span>れんしゅうのあと たまに イベントが おきるよ！</span></div>'+
   '<div class="help-row"><span class="hic">💪</span><span>れんしゅうのあと たまに 仲間が おうえん！ のうりょくアップ！</span></div>'+
-  '<div class="help-row"><span class="hic">✨</span><span>おうえんのとき たまに ひっさつわざを おしえてもらえるよ！ たたかいで 1回だけ つかえる！</span></div>'+
-  '<div class="help-row"><span class="hic">⚔️</span><span>たたかって ポイント ゲット！</span></div>'+
-  '<div class="center small">まけても ペナルティなし！</div>'+
+  '<div class="help-row"><span class="hic">✨</span><span>おうえんのとき たまに ひっさつわざを おしえてもらえるよ！ しあいで 1回だけ つかえる！</span></div>'+
   '<button class="widebtn gray" onclick="ikGo(\'home\')">← もどる</button></div>';
 }
 
@@ -5392,7 +5622,7 @@ function ikMoveForPos(pos){
   if(pos==='DF') return 'wall';
   return 'thunder';
 }
-/* お助けキャラのタイプ：育成済みは分岐、ガチャ選手はポジションで決める */
+/* お助けキャラのタイプ：育成済みは分岐、実在せんしゅはポジションで決める */
 function ikHelperType(q){
   if(q.pi>=0 && !q.raised){
     var pos=PLAYERS[q.pi].pos;
@@ -5444,14 +5674,7 @@ function ikTryHelper(){
   if(taught) text+=' ✨ '+taught+'を おぼえた！';
   IK_HELPER={stage:q.stage, uni:ikUniColor(q), hair:q.hair||'', no:ikPlayerNo(q), text:text};
 }
-function ikCalcDmgForced(attPl, defPl, move, forcedMult){
-  var r=ikCalcDmg(attPl, defPl, move);
-  if(forcedMult){ r.dmg=Math.max(1, Math.round(r.dmg/r.mult*forcedMult)); r.mult=forcedMult; }
-  return r;
-}
-
-/* ================= たたかい ================= */
-var IK_B=null; // {me, foe, meHp, foeHp, meName, foeName, foeIsCpu, busy, over, log, gauge, meScore, foeScore, fire, flash, flashSide, flashUntil}
+/* わざ（ファイブスターズの しあいでも 使う） */
 var IK_MOVES=[
   {id:'shoot', name:'シュート', style:'パワー', power:16},
   {id:'dribble', name:'ドリブル', style:'スピード', power:13},
@@ -5468,451 +5691,9 @@ function ikMatchup(att, def){
   if(att==='パワー'&&def==='テクニック') return 0.7;
   return 1;
 }
-function ikCalcDmg(attPl, defPl, move){
-  var st=ikPlayerStats(attPl);
-  var stat = move.style==='パワー'? st.atk : move.style==='スピード'? st.spd : move.style==='テクニック'? st.tec : Math.round((st.atk+st.spd+st.tec)/3);
-  var mult=ikMatchup(move.style, ikPlayerStyle(defPl));
-  if(ikHasAbility(attPl,'brain') && move.id==='pass') mult=Math.max(1, mult);
-  var dmg=Math.max(1, Math.round((move.power + stat*0.5) * mult * (0.85+Math.random()*0.3)));
-  if(ikHasAbility(attPl,'power') && move.style==='パワー') dmg=Math.round(dmg*1.2);
-  if(ikHasAbility(attPl,'brain') && move.id==='pass') dmg=Math.round(dmg*1.2);
-  if(ikHasAbility(attPl,'fk') && move.style==='パワー') dmg=Math.round(dmg*1.2);
-  if(ikHasAbility(attPl,'heading') && move.style==='パワー') dmg+=5;
-  if(ikHasAbility(attPl,'clutch') && move.style==='パワー' && ikClutchOn(attPl)) dmg=Math.round(dmg*1.3);
-  var def=ikPlayerStats(defPl).def||0;
-  dmg=Math.max(1, dmg - Math.floor(def/5));
-  if(ikHasAbility(defPl,'wall')) dmg=Math.max(1, dmg-3);
-  if(ikHasAbility(defPl,'guardian')) dmg=Math.max(1, dmg-6);
-  if(ikHasAbility(defPl,'ironman')) dmg=Math.max(1, dmg-3);
-  return {dmg:dmg, mult:mult};
-}
 /* 勝負強さ：自分のHPが半分以下のときだけ発動（たたかい中のみ） */
-function ikClutchOn(pl){
-  if(!IK_B || !ikHasAbility(pl,'clutch')) return false;
-  var cur=(IK_B.me===pl)?IK_B.meHp:(IK_B.foe===pl)?IK_B.foeHp:null;
-  if(cur===null) return false;
-  var maxHp=ikBaseStats(pl.pi, pl.stage, (pl.pi<0?(pl.finalPow||0):0)).hp + Math.floor(pl.exp/10);
-  return cur*2<=maxHp;
-}
 /* シュートの成功率：ふつう90%。PK職人は100%（はずれない） */
 function ikShootSuccessRate(pl){ return ikHasAbility(pl,'pk')?100:90; }
-function ikMakeCpuFoe(me){
-  var pi=Math.floor(Math.random()*PLAYERS.length);
-  var foe=ikNewPlayer(pi);
-  foe.stage=me.stage;
-  foe.exp=IK_STAGE_EXP[me.stage];
-  foe.pow=Math.floor(Math.random()*3);
-  foe.spd=Math.floor(Math.random()*3);
-  foe.tec=Math.floor(Math.random()*3);
-  foe.def=Math.floor(Math.random()*3);
-  foe.care={shoot:Math.floor(Math.random()*5), dribble:Math.floor(Math.random()*5), pass:Math.floor(Math.random()*5), defend:Math.floor(Math.random()*3), keeper:0};
-  if(foe.stage>=4) foe.branch=ikBranchOf(foe);
-  return foe;
-}
-function ikStartBattle(vsCpu){
-  var me=ikActivePlayer();
-  if(!me) return;
-  var foe, foeName;
-  if(vsCpu){
-    foe=ikMakeCpuFoe(me);
-    foeName='やせいの '+ikPlayerName(foe);
-  } else {
-    var other=IK_S.slots[IK_S.slot===0?1:0];
-    if(!other.players.length){ IK_MSG='プレイヤー'+(IK_S.slot===0?2:1)+'には まだ せんしゅが いないよ！'; ikRender(); return; }
-    foe=other.players[other.active];
-    foeName='プレイヤー'+(IK_S.slot===0?2:1)+'の '+ikPlayerName(foe);
-  }
-  IK_B={me:me, foe:foe, meHp:ikPlayerStats(me).hp, foeHp:ikPlayerStats(foe).hp,
-     meName:ikPlayerName(me), foeName:foeName, foeIsCpu:vsCpu, busy:false, over:false, log:[],
-     gauge:0, meScore:0, foeScore:0, turn:0, fire:null, flash:null, flashSide:null, flashUntil:0, usedSp:{}, wall:false};
-  IK_B.log.push('たたかい スタート！');
-  if(ikHasAbility(me,'mood')){ IK_B.meHp+=10; IK_B.log.push('🌈 ムードメーカー！ HP＋10！'); }
-  if(ikHasAbility(foe,'mood')){ IK_B.foeHp+=10; IK_B.log.push('🌈 '+foeName+'の ムードメーカー！ HP＋10！'); }
-  ikSave(); ikGo('battle'); ikBeep(660,.15);
-}
-function ikHpSegs(hp, max, me){
-  var n=10, on=Math.round(Math.max(0,hp)/max*n);
-  var h='<div class="hpsegs">';
-  for(var i=0;i<n;i++) h+='<div class="hpseg'+(i<on?(' on'+(me?' me':'')):'')+'"></div>';
-  return h+'</div>';
-}
-function ikRenderBattle(){
-  if(!IK_B) return ikRenderHome();
-  var me=IK_B.me, foe=IK_B.foe;
-  var meMax=ikPlayerStats(me).hp, foeMax=ikPlayerStats(foe).hp;
-  var h='<div class="scoreboard">'+
-    '<div class="shield blue">⭐</div>'+
-    '<div class="sbnum">'+IK_B.meScore+'</div>'+
-    '<div class="sbball">⚽</div>'+
-    '<div class="sbnum red">'+IK_B.foeScore+'</div>'+
-    '<div class="shield red">👑</div></div>';
-  h+='<div class="hpbar"><span class="who">🟦 '+ikEsc(IK_B.meName)+'</span><span class="chip">🛡️'+ikPlayerStats(me).def+'</span>'+ikHpSegs(IK_B.meHp, meMax, true)+'</div>';
-  h+='<canvas id="pitch" width="360" height="180" data-anim="1"></canvas>';
-  h+='<div class="hpbar"><span class="who">🟥 '+ikEsc(IK_B.foeName)+'</span><span class="chip">🛡️'+ikPlayerStats(foe).def+'</span>'+ikHpSegs(IK_B.foeHp, foeMax, false)+'</div>';
-  h+='<div class="logbox">'+IK_B.log.slice(-3).map(ikEsc).join('<br>')+'</div>';
-  if(IK_B.over){
-    h+='<div class="result-big">'+(IK_B.meScore>IK_B.foeScore||IK_B.won?'⭐':'😢')+'</div>';
-    h+='<div class="result-score">'+IK_B.meScore+' - '+IK_B.foeScore+'</div>';
-    h+='<div class="center mid">'+ikEsc(IK_B.overText||'')+'</div>';
-    if(IK_PENDING_EVO){
-      h+='<button class="widebtn orange" onclick="ikStartEvolve()">✨ しんか！</button>';
-    } else {
-      h+='<button class="widebtn orange" onclick="ikGo(\'home\')">🏠 ホームにもどる</button>';
-    }
-  } else {
-    var gsegs='';
-    for(var g=0;g<5;g++) gsegs+='<div class="gseg'+(IK_B.gauge>=(g+1)*20?' on':'')+'"></div>';
-    h+='<div class="movebar"><div class="gaugewrap"><div class="mid" style="color:var(--wht);">⭐ ひっさつ</div>'+
-      '<div class="gauge">'+gsegs+'</div></div>'+
-      '<button class="firebtn'+(IK_B.gauge>=100?' ready':'')+'" '+(IK_B.busy||IK_B.gauge<100?'disabled style="opacity:.55"':'')+' onclick="ikDoSpecial()">🔥<small>シュート</small></button></div>';
-    h+='<div class="move3">'+
-      '<button class="mvbtn" '+(IK_B.busy?'disabled':'')+' onclick="ikDoMove(2)">🤝<small>パス</small></button>'+
-      '<button class="mvbtn" '+(IK_B.busy?'disabled':'')+' onclick="ikDoMove(1)">💨<small>ドリブル</small></button>'+
-      '<button class="mvbtn" '+(IK_B.busy?'disabled':'')+' onclick="ikDoMove(3)">🛡️<small>タックル</small></button></div>';
-    var spBtns='';
-    (IK_B.me.moves||[]).forEach(function(id){
-      var sm=IK_SP_MOVES[id];
-      spBtns+='<button class="mvbtn sp" '+((IK_B.busy||IK_B.usedSp[id])?'disabled':'')+' onclick="ikDoSpMove(\''+id+'\')">'+sm.emoji+'<small>'+ikEsc(sm.name)+'</small></button>';
-    });
-    if(spBtns) h+='<div class="move3">'+spBtns+'</div>';
-    h+='<button class="widebtn gray" onclick="ikFleeBattle()">🏳️ にげる</button>';
-  }
-  return h;
-}
-function ikFleeBattle(){ IK_B=null; ikGo('home'); }
-function ikPushLog(t){ IK_B.log.push(t); }
-function ikFoeTurnAfterMyAttack(){
-  if(IK_B.foeHp<=0){ ikEndBattle(true); return; }
-  setTimeout(ikFoeAttack, 700);
-}
-function ikFoeAttack(){
-  if(!IK_B||IK_B.over) return;
-  if(IK_B.wall){
-    IK_B.wall=false;
-    ikPushLog('🛡️ アイアンウォール！ '+IK_B.foeName+'の こうげきを ふせいだ！');
-    ikBeep(500,.1);
-    IK_B.busy=false; ikRender();
-    return;
-  }
-  var fm=IK_MOVES[Math.floor(Math.random()*IK_MOVES.length)];
-  if(fm.id==='shoot' && Math.random()*100>=ikShootSuccessRate(IK_B.foe)){
-    ikPushLog(IK_B.foeName+'の シュート！ はずれた！');
-    ikBeep(300,.1);
-    IK_B.busy=false; ikRender();
-    return;
-  }
-  var r=ikCalcDmg(IK_B.foe, IK_B.me, fm);
-  IK_B.meHp-=r.dmg;
-  if(r.mult>1) IK_B.foeScore++;
-  IK_B.flash={side:'foe'}; IK_B.flashSide='foe'; IK_B.flashUntil=Date.now()+350;
-  ikPushLog(IK_B.foeName+'の '+fm.name+'！ '+r.dmg+'ダメージ！'+(r.mult>1?' こうかばつぐん！':r.mult<1?' こうかいまひとつ…':''));
-  ikBeep(300,.12);
-  ikRender();
-  if(IK_B.meHp<=0){ ikEndBattle(false); return; }
-  IK_B.busy=false; ikRender();
-}
-function ikDoMove(mi){
-  if(!IK_B||IK_B.busy||IK_B.over) return;
-  IK_B.turn=(IK_B.turn||0)+1;
-  IK_B.busy=true;
-  var move=IK_MOVES[mi];
-  var firstMe=ikPlayerStats(IK_B.me).spd>=ikPlayerStats(IK_B.foe).spd;
-  function myAttack(){
-    if(move.id==='shoot' && Math.random()*100>=ikShootSuccessRate(IK_B.me)){
-      ikPushLog(IK_B.meName+'の シュート！ はずれた！');
-      IK_B.gauge=Math.min(100, IK_B.gauge+20);
-      ikBeep(300,.1);
-      ikRender();
-      ikFoeTurnAfterMyAttack();
-      return;
-    }
-    var r=ikCalcDmg(IK_B.me, IK_B.foe, move);
-    IK_B.foeHp-=r.dmg;
-    if(r.mult>1) IK_B.meScore++;
-    IK_B.gauge=Math.min(100, IK_B.gauge+20);
-    IK_B.flash={side:'me'}; IK_B.flashSide='me'; IK_B.flashUntil=Date.now()+350;
-    ikPushLog(IK_B.meName+'の '+move.name+'！ '+r.dmg+'ダメージ！'+(r.mult>1?' こうかばつぐん！':r.mult<1?' こうかいまひとつ…':''));
-    ikBeep(700,.1);
-    ikRender();
-    ikFoeTurnAfterMyAttack();
-  }
-  if(firstMe){ myAttack(); }
-  else {
-    ikPushLog('あいての ほうが はやい！');
-    ikRender();
-    setTimeout(function(){
-      ikFoeAttack();
-      if(!IK_B.over){ setTimeout(myAttack, 700); }
-    }, 700);
-  }
-}
-function ikDoSpecial(){
-  if(!IK_B||IK_B.busy||IK_B.over||IK_B.gauge<100) return;
-  IK_B.turn=(IK_B.turn||0)+1;
-  IK_B.busy=true;
-  IK_B.gauge=0;
-  var st=ikPlayerStats(IK_B.me);
-  var dmg=Math.round(30+st.atk*0.6);
-  dmg=Math.max(1, dmg - Math.floor((ikPlayerStats(IK_B.foe).def||0)/5));
-  IK_B.fire={from:'me', p:0};
-  var iv=setInterval(function(){
-    if(!IK_B){ clearInterval(iv); return; }
-    IK_B.fire.p+=0.2;
-    if(IK_B.fire.p>=1){ clearInterval(iv); IK_B.fire=null; }
-    ikPaintCanvases(true);
-  }, 90);
-  setTimeout(function(){
-    if(!IK_B) return;
-    IK_B.foeHp-=dmg;
-    IK_B.meScore++;
-    IK_B.flash={side:'me'}; IK_B.flashSide='me'; IK_B.flashUntil=Date.now()+400;
-    ikPushLog('🔥 ひっさつシュート！ '+dmg+'ダメージ！ ゴール！');
-    ikBeep(880,.2); setTimeout(function(){ikBeep(1100,.2);},150);
-    ikRender();
-    ikFoeTurnAfterMyAttack();
-  }, 550);
-}
-function ikDoSpMove(id){
-  if(!IK_B||IK_B.busy||IK_B.over||IK_B.usedSp[id]) return;
-  var me=IK_B.me;
-  if(!me.moves||me.moves.indexOf(id)<0) return;
-  IK_B.usedSp[id]=true;
-  IK_B.turn=(IK_B.turn||0)+1;
-  IK_B.busy=true;
-  var firstMe=ikPlayerStats(me).spd>=ikPlayerStats(IK_B.foe).spd;
-  function mySp(){
-    var r, log2='';
-    if(id==='fire'){
-      r=ikCalcDmg(me, IK_B.foe, IK_MOVES[0]);
-      r.dmg=Math.round(r.dmg*1.5);
-      IK_B.foeHp-=r.dmg; IK_B.meScore++;
-      IK_B.gauge=Math.min(100, IK_B.gauge+20);
-      log2='🔥 ファイアシュート！ '+r.dmg+'ダメージ！ ゴール！';
-    } else if(id==='tornado'){
-      r=ikCalcDmgForced(me, IK_B.foe, IK_MOVES[2], 1.5);
-      IK_B.foeHp-=r.dmg;
-      IK_B.gauge=Math.min(100, IK_B.gauge+40);
-      log2='🌪️ トルネードパス！ かならず せいこう！ '+r.dmg+'ダメージ！ ひっさつゲージ＋40！';
-    } else if(id==='wall'){
-      IK_B.wall=true;
-      log2='🛡️ アイアンウォール！ つぎの こうげきを ふせぐ！';
-    } else {
-      r=ikCalcDmgForced(me, IK_B.foe, IK_MOVES[1], 1.5);
-      IK_B.foeHp-=r.dmg; IK_B.meScore++;
-      IK_B.gauge=Math.min(100, IK_B.gauge+20);
-      log2='⚡ イナズマドリブル！ かならず せいこう！ '+r.dmg+'ダメージ！ ゴール！';
-    }
-    IK_B.flash={side:'me'}; IK_B.flashSide='me'; IK_B.flashUntil=Date.now()+350;
-    ikPushLog(log2);
-    ikBeep(760,.12);
-    ikRender();
-    ikFoeTurnAfterMyAttack();
-  }
-  if(firstMe){ mySp(); }
-  else {
-    ikPushLog('あいての ほうが はやい！');
-    ikRender();
-    setTimeout(function(){
-      ikFoeAttack();
-      if(!IK_B.over){ setTimeout(mySp, 700); }
-    }, 700);
-  }
-}
-function ikEndBattle(won){
-  IK_B.over=true; IK_B.busy=false; IK_B.won=won;
-  var me=IK_B.me, sl=ikCurSlot();
-  if(won){
-    me.wins=(me.wins||0)+1;
-    var pts=IK_B.foeIsCpu?5:8;
-    sl.points+=pts;
-    if(ikIsDoneRaising(me)){
-      ikPushLog('🎉 かち！ ⭐ +'+pts+'！');
-    } else {
-      me.exp+=10;
-      ikPushLog('🎉 かち！ ⭐ +'+pts+'！ EXP +10！');
-      var ev=ikEvolveCheck(me);
-      if(ev) ikPushLog('✨ しんかしたよ！');
-    }
-    ikFanfare(); ikConfetti();
-    IK_B.overText='かち！ よくやった！';
-    if(!ikIsCompleted(me)){
-      var abw=ikCheckNewSkills(me);
-      if(abw){ ikGrantAbility(me, abw); ikPushLog('✨ とくしゅのうりょく「'+IK_ABILITIES[abw].name+'」を おぼえた！'); }
-    }
-  } else {
-    if(!IK_B.foeIsCpu){
-      var foe=IK_B.foe;
-      foe.wins=(foe.wins||0)+1;
-      if(!ikIsCompleted(foe)){ var abf=ikCheckNewSkills(foe); if(abf) ikGrantAbility(foe, abf); }
-    }
-    ikPushLog('ざんねん… まけたよ。');
-    ikBeep(220,.3);
-    IK_B.overText='まけた… つぎ がんばろう！';
-  }
-  ikSave(); ikRender();
-}
-function ikRenderBattleSelect(){
-  var pl=ikActivePlayer();
-  if(!pl) return ikRenderHome();
-  var h='<div class="panel center"><h2>⚔️ たたかう</h2>'+
-    ikPlayerDollSVG(pl, 64, 64)+
-    '<div class="mid">'+ikEsc(ikPlayerName(pl))+' ・ '+ikStageName(pl)+(pl.stage>=4&&pl.branch?'・'+IK_BRANCHES[pl.branch].label:'')+' ・ パワー '+ikDisplayPow(pl)+'</div>'+
-    '<button class="widebtn orange" onclick="ikStartBattle(true)">👾 やせいの せんしゅ</button>'+
-    '<button class="widebtn" onclick="ikStartBattle(false)">👥 きょうだい対決！</button>'+
-    '<div class="center small">きょうだい対決は かったほうが ⭐8もらえる！</div>'+
-    '<button class="widebtn gray" onclick="ikGo(\'home\')">← もどる</button>';
-  return h;
-}
-
-/* ================= ミニゲーム ================= */
-var IK_MG=null;
-function ikMgClear(){ if(IK_MG&&IK_MG.timer){ clearInterval(IK_MG.timer); IK_MG.timer=null; } }
-function ikMgStart(type){
-  var pl=ikActivePlayer(); if(!pl || ikIsDoneRaising(pl)) return;
-  if(type==='shoot') IK_MG={type:'shoot', kicks:0, goals:0, pos:0, dir:1, zone:30+Math.floor(Math.random()*50), timer:null, done:false};
-  else if(type==='pass') IK_MG={type:'pass', tries:0, hits:0, pos:0, dir:1, zone:30+Math.floor(Math.random()*50), timer:null, done:false};
-  else IK_MG={type:'dribble', lane:1, obs:[], t:0, dodges:0, hits:0, timer:null, done:false, spawn:0};
-  IK_SCREEN = type==='shoot'?'mgShoot': type==='pass'?'mgPass':'mgDribble';
-  IK_MSG='';
-  IK_MG.timer=setInterval(ikMgTick, type==='dribble'?120:70);
-  ikRender();
-}
-function ikMgTick(){
-  if(!IK_MG||IK_MG.done) return;
-  if(IK_MG.type==='dribble'){
-    IK_MG.t++;
-    IK_MG.spawn++;
-    if(IK_MG.spawn>=6){
-      IK_MG.spawn=0;
-      IK_MG.obs.push({lane:Math.floor(Math.random()*3), y:0, icon:Math.random()<0.5?'🚧':'🧍'});
-    }
-    for(var i=IK_MG.obs.length-1;i>=0;i--){
-      IK_MG.obs[i].y++;
-      if(IK_MG.obs[i].y===5){
-        if(IK_MG.obs[i].lane===IK_MG.lane){ IK_MG.hits++; ikBeep(200,.15); }
-        else { IK_MG.dodges++; }
-        IK_MG.obs.splice(i,1);
-      }
-    }
-    if(IK_MG.t>=170){ ikMgFinish(); return; }
-  } else {
-    IK_MG.pos+=IK_MG.dir*(IK_MG.type==='pass'?6:4);
-    if(IK_MG.pos>=100){ IK_MG.pos=100; IK_MG.dir=-1; }
-    if(IK_MG.pos<=0){ IK_MG.pos=0; IK_MG.dir=1; }
-  }
-  ikRender();
-}
-function ikMgShootTap(){
-  if(!IK_MG||IK_MG.done||IK_MG.type!=='shoot') return;
-  if(Math.abs(IK_MG.pos-IK_MG.zone)<=9){ IK_MG.goals++; ikBeep(880,.12); } else { ikBeep(220,.15); }
-  IK_MG.kicks++;
-  if(IK_MG.kicks>=5){ ikMgFinish(); return; }
-  IK_MG.zone=20+Math.floor(Math.random()*60);
-  ikRender();
-}
-function ikMgPassTap(){
-  if(!IK_MG||IK_MG.done||IK_MG.type!=='pass') return;
-  if(Math.abs(IK_MG.pos-IK_MG.zone)<=12){ IK_MG.hits++; ikBeep(880,.12); } else { ikBeep(220,.15); }
-  IK_MG.tries++;
-  if(IK_MG.tries>=5){ ikMgFinish(); return; }
-  IK_MG.zone=20+Math.floor(Math.random()*60);
-  ikRender();
-}
-function ikMgMoveLane(d){
-  if(!IK_MG||IK_MG.done||IK_MG.type!=='dribble') return;
-  IK_MG.lane=Math.max(0,Math.min(2,IK_MG.lane+d)); ikBeep(500,.06); ikRender();
-}
-function ikMgFinish(){
-  ikMgClear(); if(!IK_MG) return; IK_MG.done=true;
-  var pl=ikActivePlayer();
-  var stat='', statName='', score=0;
-  if(IK_MG.type==='shoot'){ stat='pow'; statName='パワー'; score=IK_MG.goals; }
-  else if(IK_MG.type==='pass'){ stat='tec'; statName='テクニック'; score=IK_MG.hits; }
-  else { stat='spd'; statName='すばやさ'; score=IK_MG.dodges; }
-  var gain=0;
-  if(IK_MG.type==='dribble') gain=Math.min(2, Math.floor(score/8));
-  else gain=Math.min(2, Math.floor(score/2));
-  var res='';
-  if(IK_MG.type==='shoot') res='🎯 '+IK_MG.goals+'ゴール！';
-  else if(IK_MG.type==='pass') res='🤝 '+IK_MG.hits+'かい せいこう！';
-  else res='💨 '+IK_MG.dodges+'かい かわした！';
-  if(pl && gain>0 && !ikIsDoneRaising(pl)){
-    pl[stat]+=gain; pl.exp+=gain*2;
-    res+=' '+statName+'＋'+gain+'！ EXP＋'+(gain*2)+'！';
-    var ev=ikEvolveCheck(pl);
-    if(ev){ res+=' ✨ しんか！'; ikFanfare(); ikConfetti(); }
-    else ikFanfare();
-  } else {
-    res+=' つぎ がんばろう！';
-  }
-  if(pl) ikSave();
-  IK_MG.result=res;
-  IK_SCREEN='mgResult';
-  ikRender();
-}
-function ikMgQuit(){ ikMgClear(); IK_MG=null; ikGo('home'); }
-function ikMgSelectHtml(){
-  return '<div class="panel center"><h2>🎮 ミニゲーム</h2><div class="small">トレーニングで のうりょくアップ！</div></div>'+
-  '<button class="widebtn orange" onclick="ikMgStart(\'shoot\')">🎯 シュートれんしゅう</button>'+
-  '<button class="widebtn green" onclick="ikMgStart(\'dribble\')">💨 ドリブルれんしゅう</button>'+
-  '<button class="widebtn pink" onclick="ikMgStart(\'pass\')">🤝 パスれんしゅう</button>'+
-  '<button class="widebtn gray" onclick="ikGo(\'home\')">← もどる</button>';
-}
-function ikMgShootHtml(){
-  if(!IK_MG) return ikRenderHome();
-  return '<div class="panel center"><h2>🎯 シュートれんしゅう</h2>'+
-  '<div class="big">🥅 '+IK_MG.goals+'ゴール / '+IK_MG.kicks+' / 5</div>'+
-  '<div class="mid">みどりでタップ！</div>'+
-  '<canvas id="mgcv" width="360" height="64" data-anim="1"></canvas>'+
-  '<button class="widebtn orange" onclick="ikMgShootTap()">⚽ シュート！</button>'+
-  '<button class="widebtn gray" onclick="ikMgQuit()">やめる</button></div>';
-}
-function ikMgPassHtml(){
-  if(!IK_MG) return ikRenderHome();
-  return '<div class="panel center"><h2>🤝 パスれんしゅう</h2>'+
-  '<div class="big">👥 '+IK_MG.hits+'せいこう / '+IK_MG.tries+' / 5</div>'+
-  '<div class="mid">みどりでタップ！</div>'+
-  '<canvas id="mgcv" width="360" height="64" data-anim="1"></canvas>'+
-  '<button class="widebtn pink" onclick="ikMgPassTap()">🤝 パス！</button>'+
-  '<button class="widebtn gray" onclick="ikMgQuit()">やめる</button></div>';
-}
-function ikMgDribbleHtml(){
-  if(!IK_MG) return ikRenderHome();
-  var left=Math.max(0, 20-Math.floor(IK_MG.t*0.12));
-  var h='<div class="panel center"><h2>💨 ドリブルれんしゅう</h2>'+
-  '<div class="big">💨 '+IK_MG.dodges+' ・ 💥 '+IK_MG.hits+' ・ ⏱ '+left+'</div>'+
-  '<div class="mg-lanes">';
-  for(var r=0;r<5;r++){
-    h+='<div class="mg-lane">';
-    for(var c=0;c<3;c++){
-      var cell='';
-      IK_MG.obs.forEach(function(o){ if(o.y===r&&o.lane===c) cell=o.icon; });
-      h+='<div class="mg-cell">'+cell+'</div>';
-    }
-    h+='</div>';
-  }
-  var apl=ikActivePlayer();
-  var meDoll=apl?ikDollSVG({uni:ikUniColor(apl), hair:apl.hair||'#3a2a1c', w:30, h:30}):'🏃';
-  h+='<div class="mg-lane">';
-  for(var c2=0;c2<3;c2++){
-    h+='<div class="mg-cell'+(c2===IK_MG.lane?' me':'')+'">'+(c2===IK_MG.lane?meDoll:'')+'</div>';
-  }
-  h+='</div></div>';
-  h+='<div class="movebar"><button class="mvbtn" onclick="ikMgMoveLane(-1)">◀</button><button class="mvbtn" onclick="ikMgMoveLane(1)">▶</button></div>';
-  h+='<button class="widebtn gray" onclick="ikMgQuit()">やめる</button></div>';
-  return h;
-}
-function ikMgResultHtml(){
-  var h='<div class="panel center"><h2>🎮 けっか</h2>'+
-  '<div class="big">'+ikEsc(IK_MG?IK_MG.result:'')+'</div></div>';
-  if(IK_PENDING_EVO){
-    h+='<button class="widebtn orange" onclick="ikStartEvolve()">✨ しんか！</button>';
-  } else {
-    h+='<button class="widebtn orange" onclick="ikMgQuit()">🏠 ホームにもどる</button>';
-  }
-  return h;
-}
-
 /* ================= 進化シーン ================= */
 var IK_EVO=null;
 function ikStartEvolve(){
@@ -6061,22 +5842,14 @@ function ikNextBall(){ IK_LEGEND_SHOWN=false; ikGo('scout'); }
 /* ================= メイン描画 ================= */
 function ikRender(){
   var app=document.getElementById('ikApp');
-  var mode=(IK_SCREEN==='evolve'||IK_SCREEN==='legend')?'night':(IK_SCREEN==='battle'||IK_SCREEN==='battleSelect')?'match':'sunset';
+  var mode=(IK_SCREEN==='evolve'||IK_SCREEN==='legend')?'night':'sunset';
   try{ if(mode!==IK_BG_MODE) ikPaintBG(mode); }catch(e){}
   var h='';
   if(IK_SCREEN==='home') h=ikRenderHome();
   else if(IK_SCREEN==='scout') h=ikRenderScout();
   else if(IK_SCREEN==='zukan') h=ikRenderZukan();
   else if(IK_SCREEN==='myteam') h=ikRenderMyTeam();
-  else if(IK_SCREEN==='gacha') h=ikRenderGacha();
-  else if(IK_SCREEN==='battle') h=ikRenderBattle();
-  else if(IK_SCREEN==='battleSelect') h=ikRenderBattleSelect();
   else if(IK_SCREEN==='help') h=ikRenderHelp();
-  else if(IK_SCREEN==='mgSelect') h=ikMgSelectHtml();
-  else if(IK_SCREEN==='mgShoot') h=ikMgShootHtml();
-  else if(IK_SCREEN==='mgDribble') h=ikMgDribbleHtml();
-  else if(IK_SCREEN==='mgPass') h=ikMgPassHtml();
-  else if(IK_SCREEN==='mgResult') h=ikMgResultHtml();
   else if(IK_SCREEN==='evolve') h=ikRenderEvolve();
   else if(IK_SCREEN==='legend') h=ikRenderLegend();
   else h=ikRenderHome();
