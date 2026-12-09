@@ -885,7 +885,11 @@ body.ik-mode footer{display:none;}
 #view-ikusei canvas {image-rendering:pixelated; image-rendering:crisp-edges; display:block;}
 #view-ikusei img, #view-ikusei svg {max-width:100%;}
 #view-ikusei #ikBg {position:absolute; inset:0; width:100%; height:100%; z-index:0;}
-#view-ikusei .ik-app {position:relative; z-index:1; width:100%; min-width:0; max-width:var(--phone); margin:0 auto; flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; padding:10px 12px calc(10px + env(safe-area-inset-bottom));}
+#view-ikusei .ik-app {position:relative; z-index:1; width:100%; min-width:0; max-width:var(--phone); margin:0 auto; flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; padding:10px 12px calc(10px + env(safe-area-inset-bottom));}
+/* 小さい画面（iPhone SE等）で文字が増えてもボタンが画面外に押し出されないよう、
+   子要素は自然な高さを保ち、収まらない分は .ik-app 内でスクロールする（2026-12-10） */
+#view-ikusei .ik-app>* {flex:none;}
+#view-ikusei .ik-app>.panel {margin-top:0; margin-bottom:0;}
 #view-ikusei button {font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
 #view-ikusei button:focus-visible {outline:3px solid var(--sky); outline-offset:2px;}
 #view-ikusei .head-row {max-width:var(--phone);margin:0 auto;display:flex;align-items:center;gap:12px;}
@@ -906,13 +910,13 @@ body.ik-mode footer{display:none;}
 #view-ikusei .chip {font-size:13px; font-weight:900; background:var(--panel); color:var(--ink); border:2px solid var(--hard); border-radius:999px; padding:3px 10px; cursor:pointer; box-shadow:0 3px 0 var(--hard); white-space:nowrap; flex:none;}
 #view-ikusei .name-rand {display:block; width:100%; min-height:44px; font-size:16px; margin-top:6px;}
 #view-ikusei .chip:active {transform:translateY(2px); box-shadow:0 1px 0 var(--hard);}
-#view-ikusei .stage {flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2px 0; gap:2px;}
+#view-ikusei .stage {flex:1 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2px 0; gap:2px;}
 #view-ikusei .stage>* {flex:none;}
 #view-ikusei .stage>canvas {flex:1 1 0; min-height:0;}
 #view-ikusei .bubble {position:relative; background:#fff; color:#0d141d; border:2px solid var(--hard); border-radius:16px; padding:4px 14px; font-size:30px; line-height:1.2; margin-bottom:6px; z-index:2; box-shadow:0 4px 0 var(--hard); max-width:100%;}
 #view-ikusei .bubble::after {content:""; position:absolute; left:50%; bottom:-9px; margin-left:-7px; width:12px; height:12px; background:#fff; border-right:2px solid var(--hard); border-bottom:2px solid var(--hard); transform:rotate(45deg);}
 #view-ikusei .bubble .heart {font-size:20px; color:var(--red); vertical-align:middle;}
-#view-ikusei #spr {width:auto; height:auto; max-height:20vh; max-width:72vw;}
+#view-ikusei #spr {width:auto; height:auto; max-height:20vh; min-height:96px; max-width:72vw;}
 #view-ikusei .tiny-label {font-size:13px; font-weight:900; color:#fff; background:linear-gradient(120deg,var(--navy2),var(--navy)); border:1px solid rgba(0,230,118,.4); border-radius:999px; padding:3px 10px; margin-top:4px; box-shadow:0 3px 0 var(--hard); max-width:100%; text-align:center; line-height:1.4;}
 #view-ikusei .msgline {min-height:20px; font-size:14px; font-weight:900; color:#fff; text-align:center; margin-top:2px; text-shadow:0 2px 0 rgba(0,0,0,.6); overflow-wrap:break-word;}
 #view-ikusei .helper-box {display:flex; gap:8px; align-items:center; background:linear-gradient(165deg,var(--panel),var(--panel2)); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--card-shadow); padding:6px 8px; margin-top:4px;}
@@ -926,7 +930,7 @@ body.ik-mode footer{display:none;}
 #view-ikusei .chip.pos.sel {background:linear-gradient(180deg,var(--navy2),var(--navy)); border-color:#000; color:var(--lime); box-shadow:0 3px 0 #000, 0 0 14px rgba(0,230,118,.25); outline:none;}
 #view-ikusei .noinput {width:76px; text-align:center; font-size:20px; font-weight:900; padding:6px 4px; background:var(--panel); color:var(--ink); border:2px solid var(--hard); border-radius:12px; box-shadow:0 3px 0 var(--hard); -moz-appearance:textfield; appearance:textfield;}
 #view-ikusei .btnrow3 {display:flex; gap:6px; margin-top:6px;}
-#view-ikusei .bigbtn {flex:1; height:92px; border:2px solid var(--hard); border-radius:12px; box-shadow:0 5px 0 var(--hard); font-size:42px; font-weight:900; line-height:1.05; padding-top:6px;}
+#view-ikusei .bigbtn {flex:1; min-width:0; height:92px; border:2px solid var(--hard); border-radius:12px; box-shadow:0 5px 0 var(--hard); font-size:42px; font-weight:900; line-height:1.05; padding-top:6px;}
 #view-ikusei .bigbtn small {display:block; font-size:12px; font-weight:900; font-style:italic; margin-top:2px;}
 #view-ikusei .bigbtn:active {transform:translateY(3px); box-shadow:0 1px 0 var(--hard);}
 #view-ikusei .bigbtn:disabled {opacity:.45;}
@@ -1005,7 +1009,7 @@ body.ik-mode footer{display:none;}
 #view-ikusei .logbox {background:linear-gradient(165deg,var(--panel),var(--panel2)); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--card-shadow); color:var(--ink); font-size:15px; font-weight:700; padding:8px 12px; margin-top:6px; min-height:44px; line-height:1.5;}
 #view-ikusei .result-big {font-size:56px; font-weight:900; font-style:italic; text-align:center; line-height:1.1;}
 #view-ikusei .result-score {font-family:var(--disp); font-size:36px; font-weight:800; font-style:italic; text-align:center; background:var(--panel); color:#0d141d; border:2px solid var(--hard); border-radius:var(--radius); padding:4px 0; margin:6px 0; box-shadow:0 4px 0 var(--hard);}
-#view-ikusei .evo-wrap {flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 0; gap:4px; position:relative;}
+#view-ikusei .evo-wrap {flex:1 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 0; gap:4px; position:relative;}
 #view-ikusei .evo-wrap>* {flex:none;}
 #view-ikusei .evo-wrap>.statue-wrap {flex:1 1 0; min-height:0;}
 #view-ikusei .evo-wrap>.panel {overflow:visible; max-height:none;}
@@ -1031,7 +1035,7 @@ body.ik-mode footer{display:none;}
 #view-ikusei .mates {display:flex; justify-content:center; gap:10px; margin:2px 0;}
 #view-ikusei .mates svg {width:28px; height:28px;}
 #view-ikusei .ballbtn {width:56px; height:56px; border-radius:50%; border:4px solid var(--hard); background:#fff; font-size:30px; box-shadow:0 4px 0 var(--hard); animation:ikPulse .6s infinite alternate steps(2);}
-#view-ikusei .statue-wrap {flex:1; min-height:0; display:flex; align-items:center; justify-content:center;}
+#view-ikusei .statue-wrap {flex:1; min-height:110px; display:flex; align-items:center; justify-content:center;}
 #view-ikusei #statue {max-height:100%; max-width:100%; width:auto; height:auto;}
 #view-ikusei .ballbtn:active {transform:translateY(3px);}
 #view-ikusei .ik-confetti {position:fixed; top:-20px; width:12px; height:12px; z-index:999; pointer-events:none; animation:ikFall linear forwards;}
@@ -5312,6 +5316,7 @@ function ikConfetti(){
 
 /* ================= 画面 ================= */
 var IK_SCREEN='home';
+var IK_LAST_SCREEN=null; /* スクロール位置リセット判定用 */
 var IK_MSG='';
 function ikEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 function ikSetMsg(t){ IK_MSG=t; ikRender(); }
@@ -5855,6 +5860,8 @@ function ikRender(){
   else h=ikRenderHome();
   app.innerHTML=h;
   try{ ikPaintCanvases(false); }catch(e){}
+  /* 画面が切り替わったときだけ先頭に戻す（同じ画面の再描画ではスクロール位置を保つ） */
+  if(IK_SCREEN!==IK_LAST_SCREEN){ app.scrollTop=0; IK_LAST_SCREEN=IK_SCREEN; }
   window.scrollTo(0,0);
 }
 
